@@ -39,6 +39,7 @@ final class Combo: ObservableObject, HIDProfile {
             ReportID.consumerControl.rawValue: ConsumerReport.zero.data
         ],
         batteryReportID: ReportID.battery.rawValue,
+        pointerReportID: ReportID.mouse.rawValue,
         boot: BootReports(
             mouse: ReportID.mouse.rawValue,
             keyboard: ReportID.keyboard.rawValue,

@@ -57,6 +57,19 @@
                     self?.refreshAccessibilityAndArm()
                 }
             }
+            NotificationCenter.default.addObserver(
+                forName: NSApplication.didChangeScreenParametersNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] _ in
+                Task { @MainActor in
+                    self?.invalidateDisplayBounds()
+                }
+            }
+        }
+
+        private func invalidateDisplayBounds() {
+            displayBoundsCache = nil
         }
 
         func syncEdgeMonitor(
@@ -436,25 +449,26 @@
             }
         }
 
-        private func sendMove(dx: Int8, dy: Int8) {
+        private func sendMove(dx: CGFloat, dy: CGFloat) {
             if let movePointer {
-                movePointer(CGFloat(dx), CGFloat(dy))
+                movePointer(dx, dy)
             } else {
-                sendMouse?(MouseReport(buttons: pressedMouseButtons, dX: dx, dY: dy))
+                let stepX = Int8(clamping: Int(dx))
+                let stepY = Int8(clamping: Int(dy))
+                guard stepX != 0 || stepY != 0 else { return }
+                sendMouse?(MouseReport(buttons: pressedMouseButtons, dX: stepX, dY: stepY))
             }
         }
 
-        private func scaleDelta(rawDX: Double, rawDY: Double) -> (Int8, Int8) {
+        /// full precision, so a flick past 127 counts is split rather than clipped
+        private func scaleDelta(rawDX: Double, rawDY: Double) -> (CGFloat, CGFloat) {
             residualX += rawDX * pointerSensitivity
             residualY += rawDY * pointerSensitivity
-            let ix = Int(residualX.rounded(.towardZero))
-            let iy = Int(residualY.rounded(.towardZero))
-            residualX -= Double(ix)
-            residualY -= Double(iy)
-            return (
-                Int8(max(-127, min(127, ix))),
-                Int8(max(-127, min(127, iy)))
-            )
+            let dx = residualX
+            let dy = residualY
+            residualX = 0
+            residualY = 0
+            return (CGFloat(dx), CGFloat(dy))
         }
 
         private func shouldReturnFromBottom(dy: Double) -> Bool {
@@ -552,34 +566,40 @@
             }
         }
 
-        private func displayBounds(containing point: CGPoint) -> CGRect {
-            var displayID = CGMainDisplayID()
+        /// display layout changes rarely, and this runs on every captured event
+        private var displayBoundsCache: [CGRect]?
+
+        private func refreshDisplayBoundsIfNeeded() {
+            guard displayBoundsCache == nil else { return }
             var count: UInt32 = 0
-            if CGGetDisplaysWithPoint(point, 1, &displayID, &count) == .success, count > 0 {
-                return CGDisplayBounds(displayID)
+            guard CGGetActiveDisplayList(0, nil, &count) == .success, count > 0 else {
+                displayBoundsCache = [CGDisplayBounds(CGMainDisplayID())]
+                return
+            }
+            var displays = [CGDirectDisplayID](repeating: 0, count: Int(count))
+            guard CGGetActiveDisplayList(count, &displays, &count) == .success else {
+                displayBoundsCache = [CGDisplayBounds(CGMainDisplayID())]
+                return
+            }
+            displayBoundsCache = displays.prefix(Int(count)).map(CGDisplayBounds)
+        }
+
+        private func displayBounds(containing point: CGPoint) -> CGRect {
+            refreshDisplayBoundsIfNeeded()
+            if let hit = displayBoundsCache?.first(where: { $0.contains(point) }) {
+                return hit
             }
             return CGDisplayBounds(CGMainDisplayID())
         }
 
         private func hasDisplayAbove(point: CGPoint, currentTopY: CGFloat) -> Bool {
-            var displayCount: UInt32 = 0
-            guard CGGetActiveDisplayList(0, nil, &displayCount) == .success, displayCount > 1 else {
-                return false
+            refreshDisplayBoundsIfNeeded()
+            guard let bounds = displayBoundsCache, bounds.count > 1 else { return false }
+            return bounds.contains { candidate in
+                candidate.maxY <= currentTopY + 1.0
+                    && point.x >= candidate.minX
+                    && point.x <= candidate.maxX
             }
-            var displays = [CGDirectDisplayID](repeating: 0, count: Int(displayCount))
-            guard CGGetActiveDisplayList(displayCount, &displays, &displayCount) == .success else {
-                return false
-            }
-            for id in displays.prefix(Int(displayCount)) {
-                let bounds = CGDisplayBounds(id)
-                if bounds.maxY <= currentTopY + 1.0,
-                   point.x >= bounds.minX,
-                   point.x <= bounds.maxX
-                {
-                    return true
-                }
-            }
-            return false
         }
 
         private func sendKeyboardReport() {
@@ -682,17 +702,12 @@
         }
 
         static func mouseDeltas(from event: CGEvent) -> (Double, Double) {
-            if let nsEvent = NSEvent(cgEvent: event) {
-                let dx = Double(nsEvent.deltaX)
-                let dy = Double(nsEvent.deltaY)
-                if dx != 0 || dy != 0 {
-                    return (dx, dy)
-                }
-            }
-            return (
-                Double(event.getIntegerValueField(.mouseEventDeltaX)),
-                Double(event.getIntegerValueField(.mouseEventDeltaY))
-            )
+            let dx = event.getIntegerValueField(.mouseEventDeltaX)
+            let dy = event.getIntegerValueField(.mouseEventDeltaY)
+            // the bridge allocates, so only pay for it when the event is sub-pixel
+            guard dx == 0, dy == 0 else { return (Double(dx), Double(dy)) }
+            guard let nsEvent = NSEvent(cgEvent: event) else { return (0, 0) }
+            return (Double(nsEvent.deltaX), Double(nsEvent.deltaY))
         }
 
         private static func clampInt8(_ value: Int64) -> Int8 {

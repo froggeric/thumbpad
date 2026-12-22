@@ -11,7 +11,7 @@ struct TrackpadPanel: View {
     @AppStorage(AppSettings.rotationGestureActionKey) private var rotateActionRaw = TrackpadGestureAction.rotateRight.rawValue
     @State private var activeButtons: MouseButtons = []
     #if os(macOS)
-        @State private var dragOffset: CGSize = .zero
+        @StateObject private var drag = DragTranslation()
     #endif
 
     var body: some View {
@@ -66,13 +66,13 @@ struct TrackpadPanel: View {
             .gesture(
                 DragGesture()
                     .onChanged { value in
-                        let dx = (value.translation.width - dragOffset.width) * touchpadSensitivity
-                        let dy = (value.translation.height - dragOffset.height) * touchpadSensitivity
-                        dragOffset = value.translation
+                        let dx = (value.translation.width - drag.previous.width) * touchpadSensitivity
+                        let dy = (value.translation.height - drag.previous.height) * touchpadSensitivity
+                        drag.previous = value.translation
                         hid.move(dx: dx, dy: dy, buttons: activeButtons)
                     }
                     .onEnded { _ in
-                        dragOffset = .zero
+                        drag.previous = .zero
                         hid.flushPointer()
                         hid.sendMouse(MouseReport(buttons: activeButtons))
                     }
@@ -148,3 +148,12 @@ struct TrackpadPanel: View {
         .accessibilityLabel(label)
     }
 }
+
+#if os(macOS)
+    /// keeps the running translation off SwiftUI state, so a drag does not
+    /// invalidate the view on every movement event
+    @MainActor
+    final class DragTranslation: ObservableObject {
+        var previous: CGSize = .zero
+    }
+#endif
