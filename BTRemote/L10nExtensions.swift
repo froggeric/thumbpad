@@ -206,6 +206,26 @@ extension L10n {
             "settings.source_code"
         }
 
+        static var diagnostics: LocalizedStringKey {
+            "settings.diagnostics"
+        }
+
+        static var diagnosticsHint: LocalizedStringKey {
+            "settings.diagnostics_hint"
+        }
+
+        static var queuedReports: LocalizedStringKey {
+            "settings.queued_reports"
+        }
+
+        static var droppedReports: LocalizedStringKey {
+            "settings.dropped_reports"
+        }
+
+        static var sentReports: LocalizedStringKey {
+            "settings.sent_reports"
+        }
+
         static var reset: LocalizedStringKey {
             "settings.reset"
         }

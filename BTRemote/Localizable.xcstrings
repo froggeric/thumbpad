@@ -2748,6 +2748,57 @@
         }
       }
     },
+    "settings.diagnostics": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnostics"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "诊断"
+          }
+        }
+      }
+    },
+    "settings.diagnostics_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Counts since launch. Dropped reports mean the host stopped draining."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自启动以来的计数。丢弃的报告表示主机已停止接收。"
+          }
+        }
+      }
+    },
+    "settings.dropped_reports": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dropped reports"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "丢弃的报告"
+          }
+        }
+      }
+    },
     "settings.force_service_changed": {
       "extractionState": "manual",
       "localizations": {
@@ -2872,6 +2923,23 @@
         }
       }
     },
+    "settings.queued_reports": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queued reports"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "队列中的报告"
+          }
+        }
+      }
+    },
     "settings.reset": {
       "extractionState": "manual",
       "localizations": {
@@ -2919,6 +2987,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "滚动速度"
+          }
+        }
+      }
+    },
+    "settings.sent_reports": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reports sent"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已发送的报告"
           }
         }
       }

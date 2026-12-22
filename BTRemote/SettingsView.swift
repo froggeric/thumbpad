@@ -3,6 +3,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject private var lowEnergy: HIDPeripheral
+    @EnvironmentObject private var sender: HIDSender
     @EnvironmentObject private var names: DeviceNameStore
     @Environment(\.hid) private var hid
     @State private var showReset = false
@@ -14,6 +15,7 @@ struct SettingsView: View {
     @AppStorage(AppSettings.colorSchemeKey) private var selectedTheme = "system"
     @AppStorage(AppSettings.languageKey) private var languageRawValue = AppLanguage.system.rawValue
     #if os(macOS)
+        @EnvironmentObject private var classic: HIDClassicDevice
         @AppStorage(AppSettings.topEdgeCrossingKey) private var topEdgeCrossing = true
         @AppStorage(AppSettings.ipadVirtualWidthKey) private var ipadVirtualWidth = AppSettings.defaultIPadVirtualWidth
         @AppStorage(AppSettings.ipadVirtualHeightKey) private var ipadVirtualHeight = AppSettings.defaultIPadVirtualHeight
@@ -121,10 +123,39 @@ struct SettingsView: View {
                 }
             }
             if developerMode, hid.isActive { batterySection }
+            if developerMode { diagnosticsSection }
             resetSection
         }
         .confirmationDialog(L10n.Settings.resetConfirm, isPresented: $showReset, titleVisibility: .visible) {
             Button(L10n.Settings.reset, role: .destructive) { _resetAll() }
+        }
+    }
+
+    /// reads the queue counters once a second, so a stalled host shows up as a
+    /// backlog that keeps growing instead of a pointer that feels slow
+    private var diagnosticsSection: some View {
+        Section(header: Text(L10n.Settings.diagnostics), footer: Text(L10n.Settings.diagnosticsHint)) {
+            TimelineView(.periodic(from: .now, by: 1)) { _ in
+                VStack(alignment: .leading, spacing: 4) {
+                    counterRow(L10n.Settings.sentReports, sender.sentReports)
+                    counterRow(L10n.Settings.queuedReports, lowEnergy.queuedReports)
+                    counterRow(L10n.Settings.droppedReports, lowEnergy.droppedReports)
+                    #if os(macOS)
+                        counterRow(L10n.Settings.queuedReports, classic.queuedReports)
+                        counterRow(L10n.Settings.droppedReports, classic.droppedReports)
+                    #endif
+                }
+            }
+        }
+    }
+
+    private func counterRow(_ title: LocalizedStringKey, _ value: Int) -> some View {
+        HStack {
+            Text(title)
+            Spacer()
+            Text(verbatim: "\(value)")
+                .monospacedDigit()
+                .foregroundColor(.secondary)
         }
     }
 
