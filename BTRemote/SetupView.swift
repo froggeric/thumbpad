@@ -19,6 +19,10 @@ struct SetupView: View {
     #if os(macOS)
         @EnvironmentObject private var classic: HIDClassicDevice
         @AppStorage(AppSettings.transportKey) private var transport = Transport.lowEnergy
+        @AppStorage(AppSettings.topEdgeCrossingKey) private var topEdgeCrossing = true
+        @AppStorage(AppSettings.ipadVirtualWidthKey) private var ipadVirtualWidth = AppSettings.defaultIPadVirtualWidth
+        @AppStorage(AppSettings.ipadVirtualHeightKey) private var ipadVirtualHeight = AppSettings.defaultIPadVirtualHeight
+        @AppStorage(AppSettings.macPointerSensitivityKey) private var macPointerSensitivity = AppSettings.defaultMacPointerSensitivity
     #endif
 
     @Environment(\.hid) private var hid
@@ -38,9 +42,26 @@ struct SetupView: View {
                     .formStyle(.grouped)
                     .navigationTitle(L10n.App.title)
             }
-            .onDisappear { directInput.stop() }
             .onChange(of: hid.isActive) { isActive in
                 if !isActive { directInput.stop() }
+            }
+            .onAppear {
+                directInput.syncEdgeMonitor(
+                    enabled: topEdgeCrossing,
+                    hid: hid,
+                    virtualWidth: ipadVirtualWidth,
+                    virtualHeight: ipadVirtualHeight,
+                    pointerSensitivity: macPointerSensitivity
+                )
+            }
+            .onChange(of: hid.isConnected) { _ in
+                directInput.syncEdgeMonitor(
+                    enabled: topEdgeCrossing,
+                    hid: hid,
+                    virtualWidth: ipadVirtualWidth,
+                    virtualHeight: ipadVirtualHeight,
+                    pointerSensitivity: macPointerSensitivity
+                )
             }
         #else
             NavigationView {
@@ -325,6 +346,26 @@ struct SetupView: View {
             Section(header: Text(L10n.DirectInput.section), footer: Text(L10n.DirectInput.releaseHint)) {
                 Toggle(isOn: directInputBinding) {
                     Label(L10n.DirectInput.toggle, systemImage: "rectangle.and.hand.point.up.left")
+                }
+                HStack {
+                    Text(verbatim: "Top Edge Crossing")
+                    Spacer()
+                    if !directInput.hasAccessibility {
+                        Button("Grant Accessibility") { AccessibilityPermission.request() }
+                            .font(.caption)
+                    } else if directInput.isCapturing {
+                        Text(verbatim: "Controlling iPad")
+                            .font(.caption)
+                            .foregroundColor(.blue)
+                    } else if directInput.isEdgeMonitoring {
+                        Text(verbatim: "Active")
+                            .font(.caption)
+                            .foregroundColor(.green)
+                    } else {
+                        Text(verbatim: hid.isConnected ? "Standby" : "Waiting for iPad")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
                 }
                 if let lastError = directInput.lastError {
                     Text(verbatim: lastError)

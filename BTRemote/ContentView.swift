@@ -13,6 +13,10 @@ struct ContentView: View {
     #if os(macOS)
         @State private var showAccessibilityPrompt = false
         @State private var showConnectPrompt = false
+        @AppStorage(AppSettings.topEdgeCrossingKey) private var topEdgeCrossing = true
+        @AppStorage(AppSettings.ipadVirtualWidthKey) private var ipadVirtualWidth = AppSettings.defaultIPadVirtualWidth
+        @AppStorage(AppSettings.ipadVirtualHeightKey) private var ipadVirtualHeight = AppSettings.defaultIPadVirtualHeight
+        @AppStorage(AppSettings.macPointerSensitivityKey) private var macPointerSensitivity = AppSettings.defaultMacPointerSensitivity
     #endif
 
     private enum Tab {
@@ -36,10 +40,19 @@ struct ContentView: View {
             .background(PointerLockHost(locked: directInput.isCapturing))
         #endif
             .onChange(of: hid.isConnected) { connected in
-                guard connected else { return }
                 #if os(macOS)
-                    if !directInput.isCapturing { showConnectPrompt = true }
+                    directInput.syncEdgeMonitor(
+                        enabled: topEdgeCrossing,
+                        hid: hid,
+                        virtualWidth: ipadVirtualWidth,
+                        virtualHeight: ipadVirtualHeight,
+                        pointerSensitivity: macPointerSensitivity
+                    )
+                    if connected, !topEdgeCrossing, !directInput.isCapturing {
+                        showConnectPrompt = true
+                    }
                 #else
+                    guard connected else { return }
                     tab = .remote
                 #endif
             }
@@ -57,6 +70,24 @@ struct ContentView: View {
             .sheet(isPresented: $showGuide) { guideSheet }
         #if os(macOS)
             .frame(minWidth: 480, idealWidth: 560, minHeight: 640, idealHeight: 800)
+            .onChange(of: topEdgeCrossing) { enabled in
+                directInput.syncEdgeMonitor(
+                    enabled: enabled,
+                    hid: hid,
+                    virtualWidth: ipadVirtualWidth,
+                    virtualHeight: ipadVirtualHeight,
+                    pointerSensitivity: macPointerSensitivity
+                )
+            }
+            .onChange(of: ipadVirtualWidth) { width in
+                directInput.updateVirtualWidth(width)
+            }
+            .onChange(of: ipadVirtualHeight) { height in
+                directInput.updateVirtualHeight(height)
+            }
+            .onChange(of: macPointerSensitivity) { sensitivity in
+                directInput.updatePointerSensitivity(sensitivity)
+            }
             .onChange(of: directInput.needsAccessibility) { needs in
                 guard needs else { return }
                 showAccessibilityPrompt = true
@@ -84,7 +115,16 @@ struct ContentView: View {
             showWelcome = true
         }
         #if os(macOS)
-            if hasSeenWelcome, !AccessibilityPermission.isTrusted { showAccessibilityPrompt = true }
+            if hasSeenWelcome, !AccessibilityPermission.isTrusted {
+                showAccessibilityPrompt = true
+            }
+            directInput.syncEdgeMonitor(
+                enabled: topEdgeCrossing,
+                hid: hid,
+                virtualWidth: ipadVirtualWidth,
+                virtualHeight: ipadVirtualHeight,
+                pointerSensitivity: macPointerSensitivity
+            )
         #endif
     }
 

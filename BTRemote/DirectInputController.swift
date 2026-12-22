@@ -6,48 +6,256 @@
     @MainActor
     final class DirectInputController: ObservableObject {
         @Published private(set) var isCapturing = false
+        @Published private(set) var isEdgeMonitoring = false
         @Published private(set) var lastError: String?
         @Published private(set) var needsAccessibility = false
+        @Published private(set) var hasAccessibility = AccessibilityPermission.isTrusted
 
         private var eventTap: CFMachPort?
         private var runLoopSource: CFRunLoopSource?
+        private var edgeTap: CFMachPort?
+        private var edgeRunLoopSource: CFRunLoopSource?
         private var statusItem: NSStatusItem?
         private var pressedKeys: Set<Keycode> = []
         private var pressedMouseButtons: MouseButtons = []
         private var modifiers: KeyboardModifiers = []
         private var cursorHidden = false
 
+        private var edgeCrossingEnabled = false
+        private var edgeTopPushAccum: Double = 0
+        private var lastEdgePushTime: TimeInterval = 0
+        private var entryTime: TimeInterval = 0
+        private var entryDisplayBounds: CGRect = CGDisplayBounds(CGMainDisplayID())
+        private var virtualX: Double = 0
+        private var virtualY: Double = AppSettings.defaultIPadVirtualHeight
+        private var virtualWidth: Double = AppSettings.defaultIPadVirtualWidth
+        private var virtualHeight: Double = AppSettings.defaultIPadVirtualHeight
+        private var pointerSensitivity: Double = AppSettings.defaultMacPointerSensitivity
+        private var residualX: Double = 0
+        private var residualY: Double = 0
+        private var scrollResidual: Double = 0
+        private var bottomPushAccum: Double = 0
+        private var lastBottomPushTime: TimeInterval = 0
+        private var wasAtBottom = false
+        private var hitBottomTime: TimeInterval = 0
+        private var entryMacLocation: CGPoint?
+        private var edgeHID: HIDInput?
+        private var accessibilityTimer: Timer?
+
         private var sendKeyboard: ((KeyboardReport) -> Void)?
         private var sendMouse: ((MouseReport) -> Void)?
         private var movePointer: (@MainActor (CGFloat, CGFloat) -> Void)?
         private var onRelease: (() -> Void)?
 
+        init() {
+            NotificationCenter.default.addObserver(
+                forName: NSApplication.didBecomeActiveNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] _ in
+                Task { @MainActor in
+                    self?.refreshAccessibilityAndArm()
+                }
+            }
+        }
+
+        func syncEdgeMonitor(
+            enabled: Bool,
+            hid: HIDInput,
+            virtualWidth: Double = AppSettings.defaultIPadVirtualWidth,
+            virtualHeight: Double = AppSettings.defaultIPadVirtualHeight,
+            pointerSensitivity: Double = AppSettings.defaultMacPointerSensitivity
+        ) {
+            edgeCrossingEnabled = enabled
+            edgeHID = hid
+            self.virtualWidth = virtualWidth
+            self.virtualHeight = virtualHeight
+            self.pointerSensitivity = pointerSensitivity
+
+            if enabled, hid.isConnected {
+                if !isCapturing {
+                    startEdgeMonitor(
+                        hid: hid,
+                        virtualWidth: virtualWidth,
+                        virtualHeight: virtualHeight,
+                        pointerSensitivity: pointerSensitivity
+                    )
+                }
+            } else {
+                stopEdgeMonitor()
+                stopAccessibilityPolling()
+            }
+        }
+
         func start(_ hid: HIDInput) {
+            edgeHID = hid
             start(
                 sendKeyboard: hid.sendKeyboard, sendMouse: hid.sendMouse,
                 movePointer: { dx, dy in hid.move(dx: dx, dy: dy) }, onRelease: {}
             )
         }
 
+        func startEdgeMonitor(
+            hid: HIDInput,
+            virtualWidth: Double = AppSettings.defaultIPadVirtualWidth,
+            virtualHeight: Double = AppSettings.defaultIPadVirtualHeight,
+            pointerSensitivity: Double = AppSettings.defaultMacPointerSensitivity
+        ) {
+            self.virtualWidth = virtualWidth
+            self.virtualHeight = virtualHeight
+            self.pointerSensitivity = pointerSensitivity
+            edgeHID = hid
+            edgeCrossingEnabled = true
+
+            let trusted = AccessibilityPermission.isTrusted
+            hasAccessibility = trusted
+            guard trusted else {
+                needsAccessibility = true
+                startAccessibilityPolling()
+                return
+            }
+
+            guard !isCapturing, hid.isConnected else {
+                stopAccessibilityPolling()
+                return
+            }
+            if edgeTap != nil {
+                stopAccessibilityPolling()
+                return
+            }
+
+            let mask = CGEventMask(1) << CGEventMask(CGEventType.mouseMoved.rawValue)
+            let refcon = UnsafeMutableRawPointer(Unmanaged.passUnretained(self).toOpaque())
+            guard let tap = CGEvent.tapCreate(
+                tap: .cgSessionEventTap,
+                place: .headInsertEventTap,
+                options: .listenOnly,
+                eventsOfInterest: mask,
+                callback: DirectInputController.edgeTapCallback,
+                userInfo: refcon
+            ) else {
+                // Retry automatically if WindowServer or tap creation wasn't ready yet.
+                startAccessibilityPolling()
+                return
+            }
+
+            stopAccessibilityPolling()
+            edgeTap = tap
+            edgeRunLoopSource = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
+            if let edgeRunLoopSource {
+                CFRunLoopAddSource(CFRunLoopGetMain(), edgeRunLoopSource, .commonModes)
+            }
+            CGEvent.tapEnable(tap: tap, enable: true)
+            isEdgeMonitoring = true
+        }
+
+        func stopEdgeMonitor() {
+            if let edgeTap {
+                CGEvent.tapEnable(tap: edgeTap, enable: false)
+                CFMachPortInvalidate(edgeTap)
+            }
+            if let edgeRunLoopSource {
+                CFRunLoopRemoveSource(CFRunLoopGetMain(), edgeRunLoopSource, .commonModes)
+            }
+            edgeTap = nil
+            edgeRunLoopSource = nil
+            edgeTopPushAccum = 0
+            isEdgeMonitoring = false
+        }
+
+        private func refreshAccessibilityAndArm() {
+            let trusted = AccessibilityPermission.isTrusted
+            if hasAccessibility != trusted {
+                hasAccessibility = trusted
+            }
+            if trusted {
+                needsAccessibility = false
+                if edgeCrossingEnabled, !isCapturing, let hid = edgeHID, hid.isConnected {
+                    startEdgeMonitor(
+                        hid: hid,
+                        virtualWidth: virtualWidth,
+                        virtualHeight: virtualHeight,
+                        pointerSensitivity: pointerSensitivity
+                    )
+                } else {
+                    stopAccessibilityPolling()
+                }
+            }
+        }
+
+        private func startAccessibilityPolling() {
+            guard accessibilityTimer == nil else { return }
+            accessibilityTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
+                Task { @MainActor in
+                    guard let self else { return }
+                    self.refreshAccessibilityAndArm()
+                    if self.isEdgeMonitoring || !self.edgeCrossingEnabled || self.isCapturing {
+                        self.stopAccessibilityPolling()
+                    }
+                }
+            }
+        }
+
+        private func stopAccessibilityPolling() {
+            accessibilityTimer?.invalidate()
+            accessibilityTimer = nil
+        }
+
+        func updateVirtualWidth(_ width: Double) {
+            virtualWidth = width
+        }
+
+        func updateVirtualHeight(_ height: Double) {
+            virtualHeight = height
+        }
+
+        func updatePointerSensitivity(_ sensitivity: Double) {
+            pointerSensitivity = sensitivity
+        }
+
         func start(
             sendKeyboard: @escaping (KeyboardReport) -> Void,
             sendMouse: @escaping (MouseReport) -> Void,
             movePointer: (@MainActor (CGFloat, CGFloat) -> Void)? = nil,
+            entryLocation: CGPoint? = nil,
             onRelease: @escaping () -> Void
         ) {
             stop()
+            stopEdgeMonitor()
 
             self.sendKeyboard = sendKeyboard
             self.sendMouse = sendMouse
             self.movePointer = movePointer
+            entryMacLocation = entryLocation
             self.onRelease = onRelease
             pressedKeys.removeAll()
             pressedMouseButtons = []
             modifiers = []
+            let bounds = entryLocation.map { displayBounds(containing: $0) } ?? CGDisplayBounds(CGMainDisplayID())
+            entryDisplayBounds = bounds
+            let effectiveWidth = min(Double(bounds.width), virtualWidth)
+            let zoneMinX = Double(bounds.midX) - effectiveWidth / 2.0
+            if let entryLocation {
+                virtualX = max(0, min(effectiveWidth, Double(entryLocation.x) - zoneMinX))
+            } else {
+                virtualX = effectiveWidth / 2.0
+            }
+            virtualY = max(0, virtualHeight * 0.75)
+            entryTime = ProcessInfo.processInfo.systemUptime
+            residualX = 0
+            residualY = 0
+            scrollResidual = 0
+            bottomPushAccum = 0
+            lastBottomPushTime = 0
+            wasAtBottom = false
+            hitBottomTime = 0
             lastError = nil
 
-            guard AccessibilityPermission.isTrusted else {
+            let trusted = AccessibilityPermission.isTrusted
+            hasAccessibility = trusted
+            guard trusted else {
                 needsAccessibility = true
+                startAccessibilityPolling()
                 clearHandlers()
                 onRelease()
                 return
@@ -90,7 +298,7 @@
             eventTap = tap
             runLoopSource = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
             if let runLoopSource {
-                CFRunLoopAddSource(CFRunLoopGetCurrent(), runLoopSource, .commonModes)
+                CFRunLoopAddSource(CFRunLoopGetMain(), runLoopSource, .commonModes)
             }
             CGEvent.tapEnable(tap: tap, enable: true)
             CGAssociateMouseAndMouseCursorPosition(boolean_t(0))
@@ -103,9 +311,10 @@
         func stop() {
             if let eventTap {
                 CGEvent.tapEnable(tap: eventTap, enable: false)
+                CFMachPortInvalidate(eventTap)
             }
             if let runLoopSource {
-                CFRunLoopRemoveSource(CFRunLoopGetCurrent(), runLoopSource, .commonModes)
+                CFRunLoopRemoveSource(CFRunLoopGetMain(), runLoopSource, .commonModes)
             }
             eventTap = nil
             runLoopSource = nil
@@ -115,15 +324,32 @@
                 cursorHidden = false
             }
             CGAssociateMouseAndMouseCursorPosition(boolean_t(1))
+            if let entry = entryMacLocation {
+                let effectiveWidth = min(Double(entryDisplayBounds.width), virtualWidth)
+                let zoneMinX = Double(entryDisplayBounds.midX) - effectiveWidth / 2.0
+                let macX = zoneMinX + max(0, min(effectiveWidth, virtualX))
+                CGWarpMouseCursorPosition(CGPoint(x: macX, y: Double(entry.y) + 12))
+                entryMacLocation = nil
+            }
 
             pressedKeys.removeAll()
             pressedMouseButtons = []
             modifiers = []
             sendKeyboard?(.zero)
             sendMouse?(.zero)
+            movePointer = nil
             clearHandlers()
             hideStatusItem()
             isCapturing = false
+
+            if edgeCrossingEnabled, let hid = edgeHID, hid.isConnected {
+                startEdgeMonitor(
+                    hid: hid,
+                    virtualWidth: virtualWidth,
+                    virtualHeight: virtualHeight,
+                    pointerSensitivity: pointerSensitivity
+                )
+            }
         }
 
         func clearAccessibilityRequest() {
@@ -162,8 +388,9 @@
 
         private func handle(_ event: DirectInputEvent) {
             if event.releaseShortcutPressed {
-                onRelease?()
+                let release = onRelease
                 stop()
+                release?()
                 return
             }
 
@@ -178,12 +405,18 @@
                 sendKeyboardReport()
             case .flagsChanged:
                 sendKeyboardReport()
-            case let .mouseMove(dx, dy):
-                // a coalesced move keeps the newest button state and loses no distance
-                if let movePointer {
-                    movePointer(CGFloat(dx), CGFloat(dy))
-                } else {
-                    sendMouse?(MouseReport(buttons: pressedMouseButtons, dX: dx, dY: dy))
+            case let .mouseMove(rawDX, rawDY):
+                let (dx, dy) = scaleDelta(rawDX: rawDX, rawDY: rawDY)
+                let effectiveWidth = min(Double(entryDisplayBounds.width), virtualWidth)
+                virtualX = max(0, min(effectiveWidth, virtualX + Double(dx)))
+                if shouldReturnFromBottom(dy: Double(dy)) {
+                    let release = onRelease
+                    stop()
+                    release?()
+                    return
+                }
+                if dx != 0 || dy != 0 {
+                    sendMove(dx: dx, dy: dy)
                 }
             case let .mouseButton(button, isDown):
                 if isDown {
@@ -192,33 +425,202 @@
                     pressedMouseButtons.remove(button)
                 }
                 sendMouse?(MouseReport(buttons: pressedMouseButtons))
-            case let .scroll(wheel):
-                sendMouse?(MouseReport(buttons: pressedMouseButtons, wheel: wheel))
-                sendMouse?(MouseReport(buttons: pressedMouseButtons))
+            case let .scroll(rawWheel):
+                scrollResidual += rawWheel
+                let step = Int(scrollResidual.rounded(.towardZero))
+                scrollResidual -= Double(step)
+                let wheel = Int8(max(-127, min(127, step)))
+                if wheel != 0 {
+                    sendMouse?(MouseReport(buttons: pressedMouseButtons, wheel: wheel))
+                }
             }
+        }
+
+        private func sendMove(dx: Int8, dy: Int8) {
+            if let movePointer {
+                movePointer(CGFloat(dx), CGFloat(dy))
+            } else {
+                sendMouse?(MouseReport(buttons: pressedMouseButtons, dX: dx, dY: dy))
+            }
+        }
+
+        private func scaleDelta(rawDX: Double, rawDY: Double) -> (Int8, Int8) {
+            residualX += rawDX * pointerSensitivity
+            residualY += rawDY * pointerSensitivity
+            let ix = Int(residualX.rounded(.towardZero))
+            let iy = Int(residualY.rounded(.towardZero))
+            residualX -= Double(ix)
+            residualY -= Double(iy)
+            return (
+                Int8(max(-127, min(127, ix))),
+                Int8(max(-127, min(127, iy)))
+            )
+        }
+
+        private func shouldReturnFromBottom(dy: Double) -> Bool {
+            guard edgeCrossingEnabled else { return false }
+            let now = ProcessInfo.processInfo.systemUptime
+            if now - entryTime < 0.45 {
+                return false
+            }
+
+            let nextY = virtualY + dy
+            if nextY >= virtualHeight, dy > 0 {
+                virtualY = virtualHeight
+                if !wasAtBottom {
+                    // First contact with the virtual bottom edge: stop here instead of
+                    // letting one fast downward swipe overshoot straight back to Mac.
+                    wasAtBottom = true
+                    hitBottomTime = now
+                    bottomPushAccum = 0
+                    lastBottomPushTime = now
+                    return false
+                }
+                if now - hitBottomTime < 0.14 {
+                    return false
+                }
+                if now - lastBottomPushTime > 0.35 {
+                    bottomPushAccum = 0
+                }
+                lastBottomPushTime = now
+                bottomPushAccum += dy
+                if bottomPushAccum >= 40 {
+                    bottomPushAccum = 0
+                    wasAtBottom = false
+                    if entryMacLocation == nil {
+                        entryMacLocation = CGPoint(x: entryDisplayBounds.midX, y: entryDisplayBounds.minY)
+                    }
+                    return true
+                }
+                return false
+            }
+
+            virtualY = max(0, min(virtualHeight, nextY))
+            if dy < -0.5 {
+                wasAtBottom = false
+                bottomPushAccum = 0
+            }
+            return false
+        }
+
+        private func handleEdgeMove(location: CGPoint, dy: Double) {
+            guard !isCapturing, edgeCrossingEnabled, let hid = edgeHID, hid.isConnected else { return }
+
+            let displayBounds = displayBounds(containing: location)
+            let isAtTopEdge = location.y <= displayBounds.minY + 3.0
+            guard isAtTopEdge else {
+                edgeTopPushAccum = 0
+                return
+            }
+
+            let effectiveWidth = min(Double(displayBounds.width), virtualWidth)
+            let zoneMinX = Double(displayBounds.midX) - effectiveWidth / 2.0
+            let zoneMaxX = Double(displayBounds.midX) + effectiveWidth / 2.0
+            guard Double(location.x) >= zoneMinX, Double(location.x) <= zoneMaxX else {
+                edgeTopPushAccum = 0
+                return
+            }
+
+            // Do not cross if another macOS display sits directly above this point.
+            guard !hasDisplayAbove(point: location, currentTopY: displayBounds.minY) else {
+                edgeTopPushAccum = 0
+                return
+            }
+
+            let now = ProcessInfo.processInfo.systemUptime
+            if dy > 0.5 {
+                edgeTopPushAccum = 0
+                return
+            }
+            if now - lastEdgePushTime > 0.45 {
+                edgeTopPushAccum = 0
+            }
+            guard dy < 0 else { return }
+
+            lastEdgePushTime = now
+            edgeTopPushAccum += abs(dy)
+
+            if edgeTopPushAccum >= 4.0 {
+                edgeTopPushAccum = 0
+                let entry = CGPoint(x: location.x, y: displayBounds.minY)
+                start(
+                    sendKeyboard: hid.sendKeyboard,
+                    sendMouse: hid.sendMouse,
+                    entryLocation: entry,
+                    onRelease: {}
+                )
+            }
+        }
+
+        private func displayBounds(containing point: CGPoint) -> CGRect {
+            var displayID = CGMainDisplayID()
+            var count: UInt32 = 0
+            if CGGetDisplaysWithPoint(point, 1, &displayID, &count) == .success, count > 0 {
+                return CGDisplayBounds(displayID)
+            }
+            return CGDisplayBounds(CGMainDisplayID())
+        }
+
+        private func hasDisplayAbove(point: CGPoint, currentTopY: CGFloat) -> Bool {
+            var displayCount: UInt32 = 0
+            guard CGGetActiveDisplayList(0, nil, &displayCount) == .success, displayCount > 1 else {
+                return false
+            }
+            var displays = [CGDirectDisplayID](repeating: 0, count: Int(displayCount))
+            guard CGGetActiveDisplayList(displayCount, &displays, &displayCount) == .success else {
+                return false
+            }
+            for id in displays.prefix(Int(displayCount)) {
+                let bounds = CGDisplayBounds(id)
+                if bounds.maxY <= currentTopY + 1.0,
+                   point.x >= bounds.minX,
+                   point.x <= bounds.maxX
+                {
+                    return true
+                }
+            }
+            return false
         }
 
         private func sendKeyboardReport() {
             sendKeyboard?(KeyboardReport(modifiers: modifiers, keys: Array(pressedKeys).prefix(6).map(\.self)))
         }
 
-        private nonisolated static let eventTapCallback: CGEventTapCallBack = { _, type, cgEvent, userInfo in
+        private nonisolated static let edgeTapCallback: CGEventTapCallBack = { _, type, cgEvent, userInfo in
+            guard let userInfo else { return Unmanaged.passUnretained(cgEvent) }
+            let controller = Unmanaged<DirectInputController>.fromOpaque(userInfo).takeUnretainedValue()
+
             guard type != .tapDisabledByTimeout, type != .tapDisabledByUserInput else {
-                if let userInfo {
-                    let controller = Unmanaged<DirectInputController>.fromOpaque(userInfo).takeUnretainedValue()
-                    Task { @MainActor in
-                        controller.eventTap.map { CGEvent.tapEnable(tap: $0, enable: true) }
-                    }
+                MainActor.assumeIsolated {
+                    controller.edgeTap.map { CGEvent.tapEnable(tap: $0, enable: true) }
+                }
+                return Unmanaged.passUnretained(cgEvent)
+            }
+
+            let location = cgEvent.location
+            let (_, dy) = DirectInputEvent.mouseDeltas(from: cgEvent)
+            MainActor.assumeIsolated {
+                controller.handleEdgeMove(location: location, dy: dy)
+            }
+            return Unmanaged.passUnretained(cgEvent)
+        }
+
+        private nonisolated static let eventTapCallback: CGEventTapCallBack = { _, type, cgEvent, userInfo in
+            guard let userInfo else { return nil }
+            let controller = Unmanaged<DirectInputController>.fromOpaque(userInfo).takeUnretainedValue()
+
+            guard type != .tapDisabledByTimeout, type != .tapDisabledByUserInput else {
+                MainActor.assumeIsolated {
+                    controller.eventTap.map { CGEvent.tapEnable(tap: $0, enable: true) }
                 }
                 return nil
             }
 
-            guard let userInfo, let event = DirectInputEvent(type: type, event: cgEvent) else {
+            guard let event = DirectInputEvent(type: type, event: cgEvent) else {
                 return nil
             }
 
-            let controller = Unmanaged<DirectInputController>.fromOpaque(userInfo).takeUnretainedValue()
-            Task { @MainActor in
+            MainActor.assumeIsolated {
                 controller.handle(event)
             }
             return nil
@@ -230,9 +632,9 @@
             case keyDown(Keycode)
             case keyUp(Keycode)
             case flagsChanged
-            case mouseMove(Int8, Int8)
+            case mouseMove(Double, Double)
             case mouseButton(MouseButtons, Bool)
-            case scroll(Int8)
+            case scroll(Double)
         }
 
         let kind: Kind
@@ -255,20 +657,42 @@
             case .flagsChanged:
                 kind = .flagsChanged
             case .mouseMoved, .leftMouseDragged, .rightMouseDragged, .otherMouseDragged:
-                let dx = Self.clampInt8(event.getIntegerValueField(.mouseEventDeltaX))
-                let dy = Self.clampInt8(event.getIntegerValueField(.mouseEventDeltaY))
+                let (dx, dy) = Self.mouseDeltas(from: event)
                 guard dx != 0 || dy != 0 else { return nil }
                 kind = .mouseMove(dx, dy)
             case .leftMouseDown, .leftMouseUp, .rightMouseDown, .rightMouseUp, .otherMouseDown, .otherMouseUp:
                 guard let button = Self.mouseButton(for: type) else { return nil }
                 kind = .mouseButton(button.0, button.1)
             case .scrollWheel:
-                let wheel = Self.clampInt8(event.getIntegerValueField(.scrollWheelEventDeltaAxis1))
-                guard wheel != 0 else { return nil }
-                kind = .scroll(wheel)
+                let isContinuous = event.getIntegerValueField(.scrollWheelEventIsContinuous) != 0
+                if isContinuous {
+                    let pointDelta = Double(event.getIntegerValueField(.scrollWheelEventPointDeltaAxis1))
+                    guard pointDelta != 0 else { return nil }
+                    // Negate Mac scroll delta so iPadOS direction matches Mac, and scale point deltas
+                    // down so trackpad scrolling is smooth rather than jumping multiple wheel notches.
+                    kind = .scroll(-pointDelta * 0.12)
+                } else {
+                    let wheel = Double(event.getIntegerValueField(.scrollWheelEventDeltaAxis1))
+                    guard wheel != 0 else { return nil }
+                    kind = .scroll(-wheel)
+                }
             default:
                 return nil
             }
+        }
+
+        static func mouseDeltas(from event: CGEvent) -> (Double, Double) {
+            if let nsEvent = NSEvent(cgEvent: event) {
+                let dx = Double(nsEvent.deltaX)
+                let dy = Double(nsEvent.deltaY)
+                if dx != 0 || dy != 0 {
+                    return (dx, dy)
+                }
+            }
+            return (
+                Double(event.getIntegerValueField(.mouseEventDeltaX)),
+                Double(event.getIntegerValueField(.mouseEventDeltaY))
+            )
         }
 
         private static func clampInt8(_ value: Int64) -> Int8 {
@@ -321,6 +745,13 @@
             0x7C: .rightArrow, 0x7B: .leftArrow, 0x7D: .downArrow, 0x7E: .upArrow
         ]
     }
+
+#elseif os(iOS)
+    import CoreGraphics
+    import Foundation
+    import GameController
+    import SwiftUI
+    import UIKit
 
 #elseif os(iOS)
     import CoreGraphics
