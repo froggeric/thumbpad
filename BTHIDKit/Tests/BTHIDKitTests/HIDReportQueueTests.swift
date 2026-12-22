@@ -122,6 +122,52 @@ struct HIDReportQueueTests {
         #expect(link.sent.filter { $0.target == 2 }.count == controlSent)
     }
 
+    @Test("overflow after a partial drain keeps the read cursor on the pending report")
+    func overflowAfterDrainKeepsCursor() {
+        let queue = makeQueue()
+        let link = FakeLink()
+
+        queue.report(Data([1]), target: 2)
+        queue.report(Data([2]), target: 2)
+        queue.drain(maxCount: 1) { link.emit($0, $1) }
+        #expect(link.sent.map(\.payload) == [Data([1])])
+
+        // the host stalls with one entry already consumed, then the UI overflows it
+        link.isReady = false
+        for step in 0 ..< 600 {
+            queue.motion(HIDReportQueue.Motion(dx: 1, buttons: step % 2 == 0 ? 1 : 0), target: 1)
+        }
+
+        link.isReady = true
+        queue.drain { link.emit($0, $1) }
+
+        // the consumed entry must not be replayed, and the queued control report
+        // must still be there behind the motion
+        let afterDrain = link.sent.dropFirst()
+        #expect(afterDrain.allSatisfy { $0.payload != Data([1]) })
+        #expect(link.sent.contains { $0.payload == Data([2]) })
+        #expect(queue.isEmpty)
+    }
+
+    @Test("a consumed prefix is dropped instead of growing with every drain")
+    func consumedPrefixIsCompacted() {
+        let queue = makeQueue()
+        let link = FakeLink()
+
+        // drain one report at a time with many still pending, which leaves the
+        // cursor far from zero without ever reaching the storage limit
+        for step in 0 ..< 200 {
+            queue.report(Data([UInt8(step % 250)]), target: 2)
+        }
+        for _ in 0 ..< 150 {
+            queue.drain(maxCount: 1) { link.emit($0, $1) }
+        }
+
+        #expect(queue.count == 50)
+        #expect(link.sent.count == 150)
+        #expect(queue.droppedReports == 0)
+    }
+
     @Test("a host that keeps stalling is storage bounded even without motion to spare")
     func overflowFallbackIsBounded() {
         let queue = makeQueue()

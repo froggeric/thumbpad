@@ -38,6 +38,8 @@ public final class HIDReportQueue<Target: Hashable> {
 
     /// a host that never drains stops growing here instead of costing memory
     private static var storageLimit: Int { 512 }
+    /// consumed entries kept before the prefix is dropped
+    private static var compactThreshold: Int { 64 }
 
     public private(set) var droppedReports = 0
     /// called with the running count when a report is discarded
@@ -135,7 +137,7 @@ public final class HIDReportQueue<Target: Hashable> {
             }
         }
 
-        compactIfDrained()
+        compact()
         return progressed
     }
 
@@ -150,9 +152,10 @@ public final class HIDReportQueue<Target: Hashable> {
     private func makeRoom() {
         guard count >= Self.storageLimit else { return }
 
+        // both branches remove at or after the read cursor, so the cursor keeps
+        // pointing at the same pending report
         if let index = items[readIndex...].firstIndex(where: isMotion) {
             items.remove(at: index)
-            readIndex = max(0, readIndex - 1)
         } else {
             items.remove(at: readIndex)
         }
@@ -166,9 +169,14 @@ public final class HIDReportQueue<Target: Hashable> {
         return false
     }
 
-    private func compactIfDrained() {
+    /// a consumed prefix keeps its memory until it is dropped, and a link that
+    /// drains a few reports at a time would otherwise grow it for as long as it runs
+    private func compact() {
         if readIndex >= items.count {
             items.removeAll(keepingCapacity: true)
+            readIndex = 0
+        } else if readIndex > Self.compactThreshold, readIndex > count {
+            items.removeFirst(readIndex)
             readIndex = 0
         }
     }
