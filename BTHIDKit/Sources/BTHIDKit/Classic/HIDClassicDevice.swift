@@ -29,9 +29,9 @@
         private var controlChannel: IOBluetoothL2CAPChannel?
         private var interruptChannel: IOBluetoothL2CAPChannel?
         private var pending: HIDReportQueue<UInt8>
-        private var isWriteInFlight = false
-        private var writeBuffer: UnsafeMutableRawPointer?
-        private var loggedDrops = 0
+        private let interruptSlot = L2CAPWriteSlot()
+        private let controlSlot = L2CAPWriteSlot()
+        private var queuedControl: (header: UInt8, payload: Data)?
         @Published public private(set) var isConnecting = false
 
         /// seeded so early GET_REPORT is valid
@@ -49,15 +49,30 @@
         public init(profile: any HIDProfile) {
             self.profile = profile
             lastReports = profile.identity.seedReports
-            pending = HIDReportQueue(pointerTarget: profile.identity.pointerReportID) { motion in
+            let queue = HIDReportQueue(pointerTarget: profile.identity.pointerReportID) { motion in
                 Data([
                     motion.buttons,
-                    UInt8(bitPattern: Int8(clamping: motion.dx)),
-                    UInt8(bitPattern: Int8(clamping: motion.dy)),
-                    UInt8(bitPattern: Int8(clamping: motion.wheel))
+                    UInt8(bitPattern: saturatedInt8(motion.dx)),
+                    UInt8(bitPattern: saturatedInt8(motion.dy)),
+                    UInt8(bitPattern: saturatedInt8(motion.wheel))
                 ])
             }
+            pending = queue
             super.init()
+            queue.onDrop = { [weak self] count in
+                self?.log.error("dropped \(count, privacy: .public) queued reports, host is not draining")
+            }
+        }
+
+        /// reports the queue is still holding, so a stalled host shows up as a
+        /// backlog that never drains
+        public var queuedReports: Int {
+            pending.count
+        }
+
+        /// reports the queue discarded because the host stopped accepting them
+        public var droppedReports: Int {
+            pending.droppedReports
         }
 
         public func start() {}
@@ -220,6 +235,8 @@
             }
             log.info("interrupt L2CAP open")
 
+            interruptSlot.reclaimAbandoned()
+            controlSlot.reclaimAbandoned()
             controlChannel = control
             interruptChannel = interrupt
             connectedAddress = Self._canonicalAddress(addressStr)
@@ -231,9 +248,11 @@
 
         public func disconnect() {
             pending.clear()
-            if let writeBuffer { writeBuffer.deallocate() }
-            writeBuffer = nil
-            isWriteInFlight = false
+            queuedControl = nil
+            // the channels are still open here, so a write may still be reading,
+            // and the slot parks that buffer instead of freeing it underneath
+            interruptSlot.abandon()
+            controlSlot.abandon()
             profile.disconnect()
             controlChannel?.close()
             interruptChannel?.close()
@@ -308,47 +327,39 @@
 
         /// one write in flight, the rest waits for l2capChannelWriteComplete
         private func drainWrites() {
-            guard !isWriteInFlight, let channel = interruptChannel else { return }
+            guard !interruptSlot.isInFlight, let channel = interruptChannel else { return }
             pending.drain(maxCount: 1) { [weak self] payload, reportID in
                 guard let self else { return false }
                 return write(reportID: reportID, payload: payload, on: channel)
             }
-            if pending.droppedReports != loggedDrops {
-                loggedDrops = pending.droppedReports
-                log.error("dropped \(self.loggedDrops, privacy: .public) queued reports, host is not draining")
-            }
         }
 
         private func write(reportID: UInt8, payload: Data, on channel: IOBluetoothL2CAPChannel) -> Bool {
-            let length = 2 + payload.count
-            let buffer = UnsafeMutableRawPointer.allocate(byteCount: length, alignment: 1)
-            buffer.storeBytes(of: 0xA1, toByteOffset: 0, as: UInt8.self)
-            buffer.storeBytes(of: reportID, toByteOffset: 1, as: UInt8.self)
-            payload.withUnsafeBytes { raw in
-                guard let base = raw.baseAddress else { return }
-                buffer.advanced(by: 2).copyMemory(from: base, byteCount: payload.count)
+            guard let pointer = interruptSlot.prepare(header: 0xA1, reportID: reportID, payload: payload) else {
+                return false
             }
 
-            let status = channel.writeAsync(buffer, length: UInt16(length), refcon: nil)
+            let status = channel.writeAsync(pointer, length: interruptSlot.pendingLength, refcon: nil)
             guard status == kIOReturnSuccess else {
-                buffer.deallocate()
-                isWriteInFlight = false
+                interruptSlot.rejected()
                 lastError = L10n.ErrorMessage.writeFailed(Self._ioReturnCode(status))
                 log.error("writeAsync interrupt failed \(Self._ioReturnCode(status), privacy: .public)")
                 return false
             }
 
-            writeBuffer = buffer
-            isWriteInFlight = true
+            interruptSlot.started()
             return true
         }
 
         /// the buffer has to outlive the async write, so it is freed here
         private func _writeCompleted() {
-            writeBuffer?.deallocate()
-            writeBuffer = nil
-            isWriteInFlight = false
+            interruptSlot.complete()
             drainWrites()
+        }
+
+        private func _controlWriteCompleted() {
+            controlSlot.complete()
+            drainControlWrites()
         }
 
         fileprivate nonisolated static func _ioReturnCode(_ code: IOReturn) -> String {
@@ -364,13 +375,14 @@
         }
 
         public func l2capChannelClosed(_ channel: IOBluetoothL2CAPChannel!) {
-            if channel === controlChannel { controlChannel = nil }
+            if channel === controlChannel {
+                controlChannel = nil
+                controlSlot.abandon()
+            }
             if channel === interruptChannel {
                 interruptChannel = nil
                 pending.clear()
-                if let writeBuffer { writeBuffer.deallocate() }
-                writeBuffer = nil
-                isWriteInFlight = false
+                interruptSlot.abandon()
             }
             if controlChannel == nil, interruptChannel == nil {
                 profile.disconnect()
@@ -398,7 +410,14 @@
             if error != kIOReturnSuccess {
                 log.error("writeComplete error: \(Self._ioReturnCode(error), privacy: .public)")
             }
-            _writeCompleted()
+
+            // each channel owns its own slot: a control completion must never free
+            // the interrupt buffer that is still being read
+            switch channel?.psm {
+            case BluetoothL2CAPPSM(0x0013): _writeCompleted()
+            case BluetoothL2CAPPSM(0x0011): _controlWriteCompleted()
+            default: break
+            }
         }
 
         private func _handleHostMessage(on channel: IOBluetoothL2CAPChannel, bytes: Data) {
@@ -464,22 +483,43 @@
         }
 
         private func _sendControlHandshake(status: HandshakeStatus) {
-            guard let controlChannel else { return }
-            var byte: UInt8 = status.rawValue
-            withUnsafeMutablePointer(to: &byte) { ptr in
-                _ = controlChannel.writeAsync(UnsafeMutableRawPointer(ptr), length: 1, refcon: nil)
-            }
+            queueControl(header: status.rawValue, payload: Data())
         }
 
         private func _sendControlData(header: UInt8, payload: Data) {
-            guard let controlChannel else { return }
-            var buffer = Data([header])
-            buffer.append(payload)
-            let length = UInt16(buffer.count)
-            buffer.withUnsafeMutableBytes { raw in
-                guard let base = raw.baseAddress else { return }
-                _ = controlChannel.writeAsync(base, length: length, refcon: nil)
+            queueControl(header: header, payload: payload)
+        }
+
+        /// control replies are small and rare, but the channel still reads the
+        /// buffer after writeAsync returns, so they queue behind each other
+        private func queueControl(header: UInt8, payload: Data) {
+            guard controlChannel != nil else { return }
+            guard !controlSlot.isInFlight, queuedControl == nil else {
+                queuedControl = (header, payload)
+                return
             }
+            writeControl(header: header, payload: payload)
+        }
+
+        private func writeControl(header: UInt8, payload: Data) {
+            guard let controlChannel,
+                  let pointer = controlSlot.prepare(header: header, reportID: nil, payload: payload)
+            else { return }
+
+            let status = controlChannel.writeAsync(pointer, length: controlSlot.pendingLength, refcon: nil)
+            guard status == kIOReturnSuccess else {
+                controlSlot.rejected()
+                log.error("writeAsync control failed \(Self._ioReturnCode(status), privacy: .public)")
+                return
+            }
+
+            controlSlot.started()
+        }
+
+        private func drainControlWrites() {
+            guard let next = queuedControl, controlChannel != nil, !controlSlot.isInFlight else { return }
+            queuedControl = nil
+            writeControl(header: next.header, payload: next.payload)
         }
     }
 
