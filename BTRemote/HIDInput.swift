@@ -32,14 +32,33 @@ struct HIDInput {
         sendKeyboard(.zero)
     }
 
+    func keyDown(_ key: Keycode, modifiers: KeyboardModifiers = []) {
+        sendKeyboard(KeyboardReport(modifiers: modifiers, keys: [key]))
+    }
+
+    func keyUp() {
+        sendKeyboard(.zero)
+    }
+
+    func toggleVirtualKeyboard() {
+        tap(.k, modifiers: .leftGUI)
+    }
+
     func tap(consumer: ConsumerKey) {
         sendConsumer(ConsumerReport(key: consumer))
         sendConsumer(.zero)
     }
 
+    /// holds the button past the press so hosts register a real click
+    @MainActor
     func click(_ button: MouseButtons) {
+        pointer?.flush()
         sendMouse(MouseReport(buttons: button))
-        sendMouse(.zero)
+        let sender = sendMouse
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 25_000_000)
+            sender(.zero)
+        }
     }
 
     /// accumulates so slow drags keep sub-pixel motion and fast drags are not clipped
