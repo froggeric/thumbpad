@@ -44,8 +44,8 @@ struct HIDInput {
 
     /// accumulates so slow drags keep sub-pixel motion and fast drags are not clipped
     @MainActor
-    func move(dx: CGFloat, dy: CGFloat) {
-        pointer?.add(dx: dx, dy: dy)
+    func move(dx: CGFloat, dy: CGFloat, buttons: MouseButtons = []) {
+        pointer?.add(dx: dx, dy: dy, buttons: buttons)
     }
 
     /// sends whatever the coalescer still holds, before a mouse button changes

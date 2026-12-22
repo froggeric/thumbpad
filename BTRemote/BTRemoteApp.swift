@@ -19,6 +19,15 @@ struct BTRemoteApp: App {
     #endif
 
     @StateObject private var deviceNames = DeviceNameStore()
+    @AppStorage(AppSettings.colorSchemeKey) private var selectedTheme = "system"
+
+    private var preferredColorScheme: ColorScheme? {
+        switch selectedTheme {
+        case "light": .light
+        case "dark": .dark
+        default: nil
+        }
+    }
 
     init() {
         UserDefaults.standard.register(defaults: [HIDSettings.forceServiceChangedKey: true])
@@ -40,6 +49,7 @@ struct BTRemoteApp: App {
                     .environmentObject(central)
                     .environmentObject(deviceNames)
                     .environment(\.hid, hid)
+                    .preferredColorScheme(preferredColorScheme)
                     .onAppear {
                         central.start()
                         if autoAdvertise { lowEnergy.start() }
@@ -51,6 +61,7 @@ struct BTRemoteApp: App {
                     .environmentObject(classic)
                     .environmentObject(deviceNames)
                     .environment(\.hid, hid)
+                    .preferredColorScheme(preferredColorScheme)
                     .onAppear { _start() }
                     .onChange(of: transport) { _ in _switch() }
             #endif

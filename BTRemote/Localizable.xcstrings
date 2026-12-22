@@ -23,6 +23,17 @@
         }
       }
     },
+    "action.remove_all_services": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove All Services"
+          }
+        }
+      }
+    },
     "action.scan_nearby_devices": {
       "extractionState": "manual",
       "localizations": {
@@ -276,6 +287,17 @@
         }
       }
     },
+    "classic.pair_window.header": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select a device to pair"
+          }
+        }
+      }
+    },
     "classic.pair_window.title": {
       "extractionState": "manual",
       "localizations": {
@@ -408,6 +430,17 @@
         }
       }
     },
+    "device.unknown_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown Device"
+          }
+        }
+      }
+    },
     "device_info.advertisement": {
       "extractionState": "manual",
       "localizations": {
@@ -492,6 +525,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Name"
+          }
+        }
+      }
+    },
+    "device_info.remove_services_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removes all published HID services and drops every connected host. Tap Start Advertising to republish."
           }
         }
       }
@@ -650,6 +694,457 @@
         }
       }
     },
+    "error.classic_bond_required": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device is only LE paired. Pair it from System Settings for Classic mode."
+          }
+        }
+      }
+    },
+    "error.device_not_paired": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is not paired. Pair it from System Settings first."
+          }
+        }
+      }
+    },
+    "error.failed_to_connect": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to connect: %@"
+          }
+        }
+      }
+    },
+    "error.open_connection_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to open ACL connection (%@)."
+          }
+        }
+      }
+    },
+    "error.open_l2cap_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to open L2CAP channel PSM 0x%04X (%@)."
+          }
+        }
+      }
+    },
+    "error.peripheral_not_retained": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peripheral %@ is no longer available to iOS."
+          }
+        }
+      }
+    },
+    "error.sdp_publish_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to publish Bluetooth HID service record."
+          }
+        }
+      }
+    },
+    "error.write_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to send HID report (%@)."
+          }
+        }
+      }
+    },
+    "gesture.action_app_switcher": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Switcher (Multitasking)"
+          }
+        }
+      }
+    },
+    "gesture.action_control_center": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control Center"
+          }
+        }
+      }
+    },
+    "gesture.action_dock": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show / Hide Dock"
+          }
+        }
+      }
+    },
+    "gesture.action_home": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home Screen"
+          }
+        }
+      }
+    },
+    "gesture.action_middle_click": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mouse Middle Click"
+          }
+        }
+      }
+    },
+    "gesture.action_next_app": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next App"
+          }
+        }
+      }
+    },
+    "gesture.action_none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        }
+      }
+    },
+    "gesture.action_notification_center": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notification Center"
+          }
+        }
+      }
+    },
+    "gesture.action_previous_app": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous App"
+          }
+        }
+      }
+    },
+    "gesture.action_rotate_left": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotate Counterclockwise (Cmd+L / Left)"
+          }
+        }
+      }
+    },
+    "gesture.action_rotate_right": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotate Clockwise (Cmd+R)"
+          }
+        }
+      }
+    },
+    "gesture.action_screenshot": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take Screenshot"
+          }
+        }
+      }
+    },
+    "gesture.action_spotlight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search (Spotlight)"
+          }
+        }
+      }
+    },
+    "gesture.action_zoom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom (Ctrl+Wheel)"
+          }
+        }
+      }
+    },
+    "gesture.double_tap_drag": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Double-Tap and Drag"
+          }
+        }
+      }
+    },
+    "gesture.double_tap_drag_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap twice quickly and hold to drag. Turn off if it interferes with single clicks."
+          }
+        }
+      }
+    },
+    "gesture.four_finger_section_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Four-Finger Gestures"
+          }
+        }
+      }
+    },
+    "gesture.four_finger_swipe_down": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Four-Finger Swipe Down"
+          }
+        }
+      }
+    },
+    "gesture.four_finger_swipe_left": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Four-Finger Swipe Left"
+          }
+        }
+      }
+    },
+    "gesture.four_finger_swipe_right": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Four-Finger Swipe Right"
+          }
+        }
+      }
+    },
+    "gesture.four_finger_swipe_up": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Four-Finger Swipe Up"
+          }
+        }
+      }
+    },
+    "gesture.four_finger_tap": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Four-Finger Tap"
+          }
+        }
+      }
+    },
+    "gesture.invert_scroll": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invert Scroll Direction"
+          }
+        }
+      }
+    },
+    "gesture.invert_scroll_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reverse two-finger scroll direction when mapped to mouse wheel."
+          }
+        }
+      }
+    },
+    "gesture.mapping_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Multi-Touch Gesture Mapping"
+          }
+        }
+      }
+    },
+    "gesture.pinch_to_zoom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinch (Zoom)"
+          }
+        }
+      }
+    },
+    "gesture.rotation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two-Finger Rotation (Rotate)"
+          }
+        }
+      }
+    },
+    "gesture.section_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trackpad Gestures & Actions"
+          }
+        }
+      }
+    },
+    "gesture.three_finger_swipe_down": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Three-Finger Swipe Down"
+          }
+        }
+      }
+    },
+    "gesture.three_finger_swipe_left": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Three-Finger Swipe Left"
+          }
+        }
+      }
+    },
+    "gesture.three_finger_swipe_right": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Three-Finger Swipe Right"
+          }
+        }
+      }
+    },
+    "gesture.three_finger_swipe_up": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Three-Finger Swipe Up"
+          }
+        }
+      }
+    },
+    "gesture.three_finger_tap": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Three-Finger Tap"
+          }
+        }
+      }
+    },
     "keyboard.alt": {
       "extractionState": "manual",
       "localizations": {
@@ -672,6 +1167,17 @@
         }
       }
     },
+    "keyboard.arrows": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrow keys"
+          }
+        }
+      }
+    },
     "keyboard.backspace": {
       "extractionState": "manual",
       "localizations": {
@@ -683,13 +1189,24 @@
         }
       }
     },
-    "keyboard.arrows": {
+    "keyboard.caps_lock": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arrow keys"
+            "value": "Caps Lock"
+          }
+        }
+      }
+    },
+    "keyboard.classic": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Classic"
           }
         }
       }
@@ -712,6 +1229,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ctrl"
+          }
+        }
+      }
+    },
+    "keyboard.delete_forward": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
           }
         }
       }
@@ -756,6 +1284,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "esc"
+          }
+        }
+      }
+    },
+    "keyboard.full_keyboard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keyboard"
           }
         }
       }
@@ -866,6 +1405,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tab"
+          }
+        }
+      }
+    },
+    "keyboard.trackpad": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trackpad"
           }
         }
       }
@@ -1123,6 +1673,17 @@
         }
       }
     },
+    "remote.mode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode"
+          }
+        }
+      }
+    },
     "remote.not_connected_message": {
       "extractionState": "manual",
       "localizations": {
@@ -1299,6 +1860,17 @@
         }
       }
     },
+    "settings.appearance": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appearance"
+          }
+        }
+      }
+    },
     "settings.auto_advertise": {
       "extractionState": "manual",
       "localizations": {
@@ -1365,6 +1937,28 @@
         }
       }
     },
+    "settings.natural_scroll": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Natural Scrolling"
+          }
+        }
+      }
+    },
+    "settings.precision_touchpad": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precision Touchpad"
+          }
+        }
+      }
+    },
     "settings.reset": {
       "extractionState": "manual",
       "localizations": {
@@ -1409,6 +2003,39 @@
         }
       }
     },
+    "settings.theme.dark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dark"
+          }
+        }
+      }
+    },
+    "settings.theme.light": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light"
+          }
+        }
+      }
+    },
+    "settings.theme.system": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System"
+          }
+        }
+      }
+    },
     "settings.tracking_speed": {
       "extractionState": "manual",
       "localizations": {
@@ -1438,6 +2065,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "✓ indicates the device is active and subscribed."
+          }
+        }
+      }
+    },
+    "setup.advertised_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advertised Name"
+          }
+        }
+      }
+    },
+    "setup.advertised_name_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The name other devices see. For best compatibility, keep it to 8 characters or fewer."
           }
         }
       }
@@ -1519,39 +2168,6 @@
         }
       }
     },
-    "setup.advertised_name": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Advertised Name"
-          }
-        }
-      }
-    },
-    "setup.advertised_name_hint": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The name other devices see. For best compatibility, keep it to 8 characters or fewer."
-          }
-        }
-      }
-    },
-    "setup.device_name_limitation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Due to platform limitations, the name of the target device cannot be displayed unless it has previously been paired with this device."
-          }
-        }
-      }
-    },
     "setup.connect_from_target_device": {
       "extractionState": "manual",
       "localizations": {
@@ -1570,6 +2186,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connect from this application"
+          }
+        }
+      }
+    },
+    "setup.device_name_limitation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Due to platform limitations, the name of the target device cannot be displayed unless it has previously been paired with this device."
           }
         }
       }
@@ -2021,17 +2648,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "View Guide"
-          }
-        }
-      }
-    },
-    "remote.mode": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mode"
           }
         }
       }

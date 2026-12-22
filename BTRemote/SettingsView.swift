@@ -11,6 +11,7 @@ struct SettingsView: View {
     @AppStorage(HIDSettings.developerModeKey) private var developerMode = false
     @AppStorage(HIDSettings.forceServiceChangedKey) private var forceServiceChanged = true
     @AppStorage(AppSettings.hasSeenWelcomeKey) private var hasSeenWelcome = false
+    @AppStorage(AppSettings.colorSchemeKey) private var selectedTheme = "system"
     #if os(macOS)
         @AppStorage(AppSettings.topEdgeCrossingKey) private var topEdgeCrossing = true
         @AppStorage(AppSettings.ipadVirtualWidthKey) private var ipadVirtualWidth = AppSettings.defaultIPadVirtualWidth
@@ -38,9 +39,22 @@ struct SettingsView: View {
 
     private var form: some View {
         Form {
+            Section(header: Text(L10n.Appearance.settings)) {
+                Picker(L10n.Appearance.settings, selection: $selectedTheme) {
+                    Text(L10n.Appearance.system).tag("system")
+                    Text(L10n.Appearance.light).tag("light")
+                    Text(L10n.Appearance.dark).tag("dark")
+                }
+                .pickerStyle(.segmented)
+            }
             Section(header: Text(L10n.Settings.trackpad)) {
                 sensitivityRow(L10n.Settings.trackingSpeed, value: $touchpadSensitivity, range: AppSettings.pointerSensitivityRange)
                 sensitivityRow(L10n.Settings.scrollSpeed, value: $scrollSensitivity, range: AppSettings.scrollSensitivityRange)
+                NavigationLink {
+                    TrackpadGestureSettingsView()
+                } label: {
+                    Label(L10n.Gesture.sectionTitle, systemImage: "hand.draw")
+                }
             }
             #if os(macOS)
                 Section(

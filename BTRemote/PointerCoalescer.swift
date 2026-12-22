@@ -14,6 +14,7 @@ final class PointerCoalescer {
     private let send: (MouseReport) -> Void
     private var pendingX: CGFloat = 0
     private var pendingY: CGFloat = 0
+    private var buttons: MouseButtons = []
     private var isDriving = false
 
     #if os(iOS)
@@ -26,9 +27,10 @@ final class PointerCoalescer {
         self.send = send
     }
 
-    func add(dx: CGFloat, dy: CGFloat) {
+    func add(dx: CGFloat, dy: CGFloat, buttons: MouseButtons = []) {
         pendingX += dx
         pendingY += dy
+        self.buttons = buttons
         if !isDriving { startDriver() }
     }
 
@@ -43,7 +45,7 @@ final class PointerCoalescer {
         repeat {
             let stepX = Int8(clamping: restX)
             let stepY = Int8(clamping: restY)
-            send(MouseReport(dX: stepX, dY: stepY))
+            send(MouseReport(buttons: buttons, dX: stepX, dY: stepY))
             restX -= Int(stepX)
             restY -= Int(stepY)
         } while restX != 0 || restY != 0

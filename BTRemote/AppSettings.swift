@@ -13,11 +13,26 @@ enum AppSettings {
     static let ipadVirtualWidthKey = "ipadVirtualWidth"
     static let ipadVirtualHeightKey = "ipadVirtualHeight"
     static let macPointerSensitivityKey = "macPointerSensitivity"
+    static let colorSchemeKey = "colorScheme"
+    static let invertScrollKey = "invertScroll"
+    static let doubleTapDragKey = "doubleTapDrag"
+    static let pinchGestureActionKey = "pinchGestureAction"
+    static let rotationGestureActionKey = "rotationGestureAction"
+    static let threeFingerSwipeUpKey = "threeFingerSwipeUp"
+    static let threeFingerSwipeDownKey = "threeFingerSwipeDown"
+    static let threeFingerSwipeLeftKey = "threeFingerSwipeLeft"
+    static let threeFingerSwipeRightKey = "threeFingerSwipeRight"
+    static let threeFingerTapKey = "threeFingerTap"
+    static let fourFingerSwipeUpKey = "fourFingerSwipeUp"
+    static let fourFingerSwipeDownKey = "fourFingerSwipeDown"
+    static let fourFingerSwipeLeftKey = "fourFingerSwipeLeft"
+    static let fourFingerSwipeRightKey = "fourFingerSwipeRight"
+    static let fourFingerTapKey = "fourFingerTap"
 
     static let maxAdvertisedNameLength = 26
 
-    static let repoURL = URL(string: "https://github.com/thisiskims/darwin-bt-remote")!
-    static let instructionsURL = URL(string: "https://github.com/thisiskims/darwin-bt-remote/blob/main/README.md")!
+    static let repoURL = URL(string: "https://github.com/nathandaven/darwin-bt-remote")!
+    static let instructionsURL = URL(string: "https://github.com/nathandaven/darwin-bt-remote/blob/main/README.md")!
 
     static let defaultPointerSensitivity = 5.0
     static let pointerSensitivityRange = 0.5 ... 10.0

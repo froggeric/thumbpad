@@ -5,6 +5,11 @@ struct TrackpadPanel: View {
 
     @AppStorage(AppSettings.touchpadSensitivityKey) private var touchpadSensitivity = AppSettings.defaultPointerSensitivity
     @AppStorage(AppSettings.scrollSensitivityKey) private var scrollSensitivity = AppSettings.defaultScrollSensitivity
+    @AppStorage(AppSettings.invertScrollKey) private var invertScroll = false
+    @AppStorage(AppSettings.doubleTapDragKey) private var doubleTapDrag = true
+    @AppStorage(AppSettings.pinchGestureActionKey) private var pinchActionRaw = TrackpadGestureAction.zoom.rawValue
+    @AppStorage(AppSettings.rotationGestureActionKey) private var rotateActionRaw = TrackpadGestureAction.rotateRight.rawValue
+    @State private var activeButtons: MouseButtons = []
     #if os(macOS)
         @State private var dragOffset: CGSize = .zero
     #endif
@@ -27,10 +32,31 @@ struct TrackpadPanel: View {
                 TouchpadView(
                     moveSensitivity: touchpadSensitivity,
                     scrollSensitivity: scrollSensitivity,
-                    onMove: { hid.move(dx: $0, dy: $1) },
+                    invertScroll: invertScroll,
+                    doubleTapDragEnabled: doubleTapDrag,
+                    onMove: { dx, dy, isDragging in
+                        var buttons = activeButtons
+                        if isDragging {
+                            buttons.insert(.left)
+                        }
+                        hid.move(dx: dx, dy: dy, buttons: buttons)
+                    },
                     onScroll: { hid.scroll($0) },
                     onLeftClick: { Haptics.tap(); hid.click(.left) },
-                    onRightClick: { Haptics.tap(); hid.click(.right) }
+                    onRightClick: { Haptics.tap(); hid.click(.right) },
+                    onDragEnd: {
+                        hid.flushPointer()
+                        hid.sendMouse(MouseReport(buttons: activeButtons))
+                    },
+                    onGestureAction: { action in
+                        action.execute(hid: hid)
+                    },
+                    onZoom: { delta in
+                        handlePinchZoom(delta: delta)
+                    },
+                    onRotate: { delta in
+                        handleRotation(delta: delta)
+                    }
                 )
             #endif
         }
@@ -43,14 +69,38 @@ struct TrackpadPanel: View {
                         let dx = (value.translation.width - dragOffset.width) * touchpadSensitivity
                         let dy = (value.translation.height - dragOffset.height) * touchpadSensitivity
                         dragOffset = value.translation
-                        hid.move(dx: dx, dy: dy)
+                        hid.move(dx: dx, dy: dy, buttons: activeButtons)
                     }
                     .onEnded { _ in
                         dragOffset = .zero
                         hid.flushPointer()
+                        hid.sendMouse(MouseReport(buttons: activeButtons))
                     }
             )
         #endif
+    }
+
+    private func handlePinchZoom(delta: CGFloat) {
+        let action = TrackpadGestureAction(rawValue: pinchActionRaw) ?? .zoom
+        if action == .zoom {
+            let key: Keycode = delta > 0 ? .equal : .minus
+            hid.tap(key, modifiers: .leftGUI)
+        } else {
+            action.execute(hid: hid)
+        }
+    }
+
+    private func handleRotation(delta: CGFloat) {
+        let action = TrackpadGestureAction(rawValue: rotateActionRaw)
+        if action == .rotateRight || action == .rotateLeft || action == nil {
+            if delta > 0 {
+                TrackpadGestureAction.rotateRight.execute(hid: hid)
+            } else {
+                TrackpadGestureAction.rotateLeft.execute(hid: hid)
+            }
+        } else {
+            action?.execute(hid: hid)
+        }
     }
 
     private var scrollAmount: Int8 {
@@ -74,8 +124,14 @@ struct TrackpadPanel: View {
 
     private func mouseButton(_ button: MouseButtons, _ label: LocalizedStringKey) -> some View {
         HoldButton(
-            onPress: { hid.sendMouse(MouseReport(buttons: button)) },
-            onRelease: { hid.sendMouse(.zero) },
+            onPress: {
+                activeButtons.insert(button)
+                hid.sendMouse(MouseReport(buttons: activeButtons))
+            },
+            onRelease: {
+                activeButtons.remove(button)
+                hid.sendMouse(MouseReport(buttons: activeButtons))
+            },
             background: { RoundedRectangle(cornerRadius: 12).fill(groupFill) },
             label: { Color.clear }
         )
