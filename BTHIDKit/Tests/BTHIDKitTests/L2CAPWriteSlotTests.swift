@@ -72,7 +72,7 @@ struct L2CAPWriteSlotTests {
         slot.reclaimAbandoned()
     }
 
-    @Test("a completion that never arrives is reclaimed at the next connect")
+    @Test("a completion that never arrives is freed at the next connect, not parked again")
     func reclaimFreesTheLeakedBuffer() {
         let slot = L2CAPWriteSlot()
         #expect(slot.prepare(header: 0xA1, reportID: 1, payload: Data([1])) != nil)
@@ -81,6 +81,7 @@ struct L2CAPWriteSlotTests {
 
         #expect(!slot.isInFlight)
         #expect(slot.pendingPointer == nil)
+        #expect(slot.parkedBuffers == 0)
         #expect(slot.prepare(header: 0xA1, reportID: 1, payload: Data([3])) != nil)
         slot.complete()
     }

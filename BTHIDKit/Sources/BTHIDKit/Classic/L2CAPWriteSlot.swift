@@ -25,6 +25,12 @@ public final class L2CAPWriteSlot {
         length
     }
 
+    /// buffers parked for a future connect, exposed so a test can prove one is
+    /// freed rather than parked a second time
+    var parkedBuffers: Int {
+        abandoned.count
+    }
+
     /// copies a header and payload into owned storage. returns nil while a write
     /// is still in flight, so a caller can wait for completion instead of
     /// overwriting the buffer the channel is reading.
@@ -88,8 +94,13 @@ public final class L2CAPWriteSlot {
             pointer.deallocate()
         }
         abandoned.removeAll()
-        if freeOnCompletion {
-            complete()
+
+        if freeOnCompletion, let buffer {
+            buffer.deallocate()
+            self.buffer = nil
+            length = 0
+            isInFlight = false
+            freeOnCompletion = false
         }
     }
 
