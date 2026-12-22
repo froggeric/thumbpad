@@ -168,3 +168,22 @@ extension ConsumerReport {
     static let acHome = ConsumerReport(acUsageB: 0x23)
     static let acBack = ConsumerReport(acUsageB: 0x24)
 }
+
+/// -128 is a reserved value in some host HID stacks, so deltas stop at 127
+func saturatedInt8(_ value: Int) -> Int8 {
+    Int8(max(-127, min(127, value)))
+}
+
+/// splits a delta past the report range into consecutive reports. a caller
+/// without a coalescer still gets the whole motion, in order
+func emitSplitMouse(dx: CGFloat, dy: CGFloat, buttons: MouseButtons, send: ((MouseReport) -> Void)?) {
+    var restX = Int(dx.rounded())
+    var restY = Int(dy.rounded())
+    while restX != 0 || restY != 0 {
+        let stepX = saturatedInt8(restX)
+        let stepY = saturatedInt8(restY)
+        send?(MouseReport(buttons: buttons, dX: stepX, dY: stepY))
+        restX -= Int(stepX)
+        restY -= Int(stepY)
+    }
+}

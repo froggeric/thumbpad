@@ -44,7 +44,8 @@
 
         private var sendKeyboard: ((KeyboardReport) -> Void)?
         private var sendMouse: ((MouseReport) -> Void)?
-        private var movePointer: (@MainActor (CGFloat, CGFloat) -> Void)?
+        private var movePointer: (@MainActor (CGFloat, CGFloat, MouseButtons) -> Void)?
+        private var flushPointer: (@MainActor () -> Void)?
         private var onRelease: (() -> Void)?
 
         init() {
@@ -104,7 +105,8 @@
             edgeHID = hid
             start(
                 sendKeyboard: hid.sendKeyboard, sendMouse: hid.sendMouse,
-                movePointer: { dx, dy in hid.move(dx: dx, dy: dy) }, onRelease: {}
+                movePointer: { dx, dy, buttons in hid.move(dx: dx, dy: dy, buttons: buttons) },
+                flushPointer: { hid.sender?.flush() }, onRelease: {}
             )
         }
 
@@ -229,7 +231,8 @@
         func start(
             sendKeyboard: @escaping (KeyboardReport) -> Void,
             sendMouse: @escaping (MouseReport) -> Void,
-            movePointer: (@MainActor (CGFloat, CGFloat) -> Void)? = nil,
+            movePointer: (@MainActor (CGFloat, CGFloat, MouseButtons) -> Void)? = nil,
+            flushPointer: (@MainActor () -> Void)? = nil,
             entryLocation: CGPoint? = nil,
             onRelease: @escaping () -> Void
         ) {
@@ -239,6 +242,7 @@
             self.sendKeyboard = sendKeyboard
             self.sendMouse = sendMouse
             self.movePointer = movePointer
+            self.flushPointer = flushPointer
             entryMacLocation = entryLocation
             self.onRelease = onRelease
             pressedKeys.removeAll()
@@ -432,6 +436,7 @@
                     sendMove(dx: dx, dy: dy)
                 }
             case let .mouseButton(button, isDown):
+                flushPointer?()
                 if isDown {
                     pressedMouseButtons.insert(button)
                 } else {
@@ -451,12 +456,9 @@
 
         private func sendMove(dx: CGFloat, dy: CGFloat) {
             if let movePointer {
-                movePointer(dx, dy)
+                movePointer(dx, dy, pressedMouseButtons)
             } else {
-                let stepX = Int8(clamping: Int(dx))
-                let stepY = Int8(clamping: Int(dy))
-                guard stepX != 0 || stepY != 0 else { return }
-                sendMouse?(MouseReport(buttons: pressedMouseButtons, dX: stepX, dY: stepY))
+                emitSplitMouse(dx: dx, dy: dy, buttons: pressedMouseButtons, send: sendMouse)
             }
         }
 
@@ -777,7 +779,8 @@
 
         private var sendKeyboard: ((KeyboardReport) -> Void)?
         private var sendMouse: ((MouseReport) -> Void)?
-        private var movePointer: (@MainActor (CGFloat, CGFloat) -> Void)?
+        private var movePointer: (@MainActor (CGFloat, CGFloat, MouseButtons) -> Void)?
+        private var flushPointer: (@MainActor () -> Void)?
         private var pressedKeys: Set<Keycode> = []
         private var pressedMouseButtons: MouseButtons = []
         private var modifiers: KeyboardModifiers = []
@@ -795,14 +798,16 @@
         func start(_ hid: HIDInput) {
             start(
                 sendKeyboard: hid.sendKeyboard, sendMouse: hid.sendMouse,
-                movePointer: { dx, dy in hid.move(dx: dx, dy: dy) }
+                movePointer: { dx, dy, buttons in hid.move(dx: dx, dy: dy, buttons: buttons) },
+                flushPointer: { hid.sender?.flush() }
             )
         }
 
         func start(
             sendKeyboard: @escaping (KeyboardReport) -> Void,
             sendMouse: @escaping (MouseReport) -> Void,
-            movePointer: (@MainActor (CGFloat, CGFloat) -> Void)? = nil
+            movePointer: (@MainActor (CGFloat, CGFloat, MouseButtons) -> Void)? = nil,
+            flushPointer: (@MainActor () -> Void)? = nil
         ) {
             stop()
             guard hasInputDevice else { return }
@@ -810,6 +815,7 @@
             self.sendKeyboard = sendKeyboard
             self.sendMouse = sendMouse
             self.movePointer = movePointer
+            self.flushPointer = flushPointer
             pressedKeys.removeAll()
             pressedMouseButtons = []
             modifiers = []
@@ -831,6 +837,7 @@
             sendKeyboard = nil
             sendMouse = nil
             movePointer = nil
+            flushPointer = nil
             isCapturing = false
         }
 
@@ -902,16 +909,14 @@
             let my = -CGFloat(dy) * Self.sensitivity
             guard mx != 0 || my != 0 else { return }
             if let movePointer {
-                movePointer(mx, my)
+                movePointer(mx, my, pressedMouseButtons)
             } else {
-                let cx = HIDInput.clamp(mx)
-                let cy = HIDInput.clamp(my)
-                guard cx != 0 || cy != 0 else { return }
-                sendMouse?(MouseReport(buttons: pressedMouseButtons, dX: cx, dY: cy))
+                emitSplitMouse(dx: mx, dy: my, buttons: pressedMouseButtons, send: sendMouse)
             }
         }
 
         private func handleButton(_ button: MouseButtons, _ pressed: Bool) {
+            flushPointer?()
             if pressed { pressedMouseButtons.insert(button) } else { pressedMouseButtons.remove(button) }
             sendMouse?(MouseReport(buttons: pressedMouseButtons))
         }
