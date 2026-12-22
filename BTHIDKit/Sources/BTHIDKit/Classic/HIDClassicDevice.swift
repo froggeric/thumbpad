@@ -31,6 +31,7 @@
         private var pending: HIDReportQueue<UInt8>
         private var isWriteInFlight = false
         private var writeBuffer: UnsafeMutableRawPointer?
+        private var loggedDrops = 0
         @Published public private(set) var isConnecting = false
 
         /// seeded so early GET_REPORT is valid
@@ -311,6 +312,10 @@
             pending.drain(maxCount: 1) { [weak self] payload, reportID in
                 guard let self else { return false }
                 return write(reportID: reportID, payload: payload, on: channel)
+            }
+            if pending.droppedReports != loggedDrops {
+                loggedDrops = pending.droppedReports
+                log.error("dropped \(self.loggedDrops, privacy: .public) queued reports, host is not draining")
             }
         }
 

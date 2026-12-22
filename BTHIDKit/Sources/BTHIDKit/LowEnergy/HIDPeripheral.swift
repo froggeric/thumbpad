@@ -53,6 +53,7 @@ public final class HIDPeripheral: NSObject, ObservableObject {
     private var endpoints: [Endpoint: CBMutableCharacteristic] = [:]
     /// rebuilt only when a central subscribes, unsubscribes or goes inactive
     private var recipientsCache: [CBCentral]?
+    private var loggedDrops = 0
 
     public init(profile: any HIDProfile) {
         self.profile = profile
@@ -394,6 +395,14 @@ public final class HIDPeripheral: NSObject, ObservableObject {
             if !accepted { isReadyToSendNotification = false }
             return accepted
         }
+        logDroppedReports()
+    }
+
+    /// a host that never drains loses transitions, so say when it happens
+    private func logDroppedReports() {
+        guard pending.droppedReports != loggedDrops else { return }
+        loggedDrops = pending.droppedReports
+        log.error("dropped \(self.loggedDrops, privacy: .public) queued reports, host is not draining")
     }
 
     /// a single report that has to reach its own characteristic, or wait its turn
