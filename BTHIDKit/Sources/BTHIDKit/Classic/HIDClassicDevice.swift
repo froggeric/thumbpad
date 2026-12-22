@@ -31,7 +31,12 @@
         private var pending: HIDReportQueue<UInt8>
         private let interruptSlot = L2CAPWriteSlot()
         private let controlSlot = L2CAPWriteSlot()
-        private var queuedControl: (header: UInt8, payload: Data)?
+        /// control replies queue in order: each host request needs its own answer,
+        /// and they are not coalescable the way motion is
+        private var controlQueue = ControlReplyQueue()
+        /// stamped into every write, so a completion from a channel that has
+        /// already been replaced cannot free the current one's buffer
+        private var generation: UInt = 0
         @Published public private(set) var isConnecting = false
 
         /// seeded so early GET_REPORT is valid
@@ -237,6 +242,7 @@
 
             interruptSlot.reclaimAbandoned()
             controlSlot.reclaimAbandoned()
+            generation = generation % UInt(UInt32.max) + 1
             controlChannel = control
             interruptChannel = interrupt
             connectedAddress = Self._canonicalAddress(addressStr)
@@ -248,7 +254,7 @@
 
         public func disconnect() {
             pending.clear()
-            queuedControl = nil
+            controlQueue.removeAll()
             // the channels are still open here, so a write may still be reading,
             // and the slot parks that buffer instead of freeing it underneath
             interruptSlot.abandon()
@@ -339,7 +345,9 @@
                 return false
             }
 
-            let status = channel.writeAsync(pointer, length: interruptSlot.pendingLength, refcon: nil)
+            let status = channel.writeAsync(
+                pointer, length: interruptSlot.pendingLength, refcon: UnsafeMutableRawPointer(bitPattern: generation)
+            )
             guard status == kIOReturnSuccess else {
                 interruptSlot.rejected()
                 lastError = L10n.ErrorMessage.writeFailed(Self._ioReturnCode(status))
@@ -377,6 +385,7 @@
         public func l2capChannelClosed(_ channel: IOBluetoothL2CAPChannel!) {
             if channel === controlChannel {
                 controlChannel = nil
+                controlQueue.removeAll()
                 controlSlot.abandon()
             }
             if channel === interruptChannel {
@@ -410,6 +419,10 @@
             if error != kIOReturnSuccess {
                 log.error("writeComplete error: \(Self._ioReturnCode(error), privacy: .public)")
             }
+
+            // a completion from a channel that has been replaced since is stale,
+            // and freeing on it would release a buffer the new channel is reading
+            guard let refcon, UInt(bitPattern: refcon) == generation else { return }
 
             // each channel owns its own slot: a control completion must never free
             // the interrupt buffer that is still being read
@@ -494,32 +507,37 @@
         /// buffer after writeAsync returns, so they queue behind each other
         private func queueControl(header: UInt8, payload: Data) {
             guard controlChannel != nil else { return }
-            guard !controlSlot.isInFlight, queuedControl == nil else {
-                queuedControl = (header, payload)
+            guard !controlSlot.isInFlight, controlQueue.isEmpty else {
+                controlQueue.append(ControlReplyQueue.Reply(header: header, payload: payload))
                 return
             }
             writeControl(header: header, payload: payload)
         }
 
-        private func writeControl(header: UInt8, payload: Data) {
+        @discardableResult
+        private func writeControl(header: UInt8, payload: Data) -> Bool {
             guard let controlChannel,
                   let pointer = controlSlot.prepare(header: header, reportID: nil, payload: payload)
-            else { return }
+            else { return false }
 
-            let status = controlChannel.writeAsync(pointer, length: controlSlot.pendingLength, refcon: nil)
+            let status = controlChannel.writeAsync(
+                pointer, length: controlSlot.pendingLength, refcon: UnsafeMutableRawPointer(bitPattern: generation)
+            )
             guard status == kIOReturnSuccess else {
                 controlSlot.rejected()
                 log.error("writeAsync control failed \(Self._ioReturnCode(status), privacy: .public)")
-                return
+                return false
             }
 
             controlSlot.started()
+            return true
         }
 
         private func drainControlWrites() {
-            guard let next = queuedControl, controlChannel != nil, !controlSlot.isInFlight else { return }
-            queuedControl = nil
-            writeControl(header: next.header, payload: next.payload)
+            guard controlChannel != nil, !controlSlot.isInFlight, let next = controlQueue.next() else { return }
+            if !writeControl(header: next.header, payload: next.payload) {
+                controlQueue.prepend(next)
+            }
         }
     }
 
