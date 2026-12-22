@@ -8,6 +8,18 @@ swiftformat --lint .
 swiftlint lint --strict
 PROJECT="BTRemote"
 
+# tests: the kit suite runs on its own, the app suite needs the generated project
+swift test --package-path BTHIDKit
+xcodebuild \
+    -project $PROJECT.xcodeproj \
+    -scheme $PROJECT \
+    -configuration Debug \
+    -destination "platform=macOS" \
+    -derivedDataPath .build/DerivedData \
+    CODE_SIGNING_ALLOWED=NO \
+    CODE_SIGNING_REQUIRED=NO \
+    test | xcbeautify
+
 # macOS
 xcodebuild \
     -project $PROJECT.xcodeproj \
