@@ -753,13 +753,6 @@
     import SwiftUI
     import UIKit
 
-#elseif os(iOS)
-    import CoreGraphics
-    import Foundation
-    import GameController
-    import SwiftUI
-    import UIKit
-
     @MainActor
     final class DirectInputController: ObservableObject {
         @Published private(set) var isCapturing = false
