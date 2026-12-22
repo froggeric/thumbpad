@@ -166,6 +166,32 @@ struct HIDReportQueueTests {
         #expect(queue.count == 50)
         #expect(link.sent.count == 150)
         #expect(queue.droppedReports == 0)
+        // the consumed prefix is bounded instead of kept for the whole run
+        #expect(queue.storageCount <= queue.count + 64)
+    }
+
+    @Test("a drain that ends on a refusal still drops its consumed prefix")
+    func backpressureExitCompacts() {
+        let queue = makeQueue()
+        let link = FakeLink()
+
+        for step in 0 ..< 200 {
+            queue.report(Data([UInt8(step % 250)]), target: 2)
+        }
+
+        // accept 150, refuse the rest: the drain returns through the guard
+        var accepted = 0
+        queue.drain { payload, target in
+            guard accepted < 150 else { return false }
+            accepted += 1
+            link.sent.append((payload, target))
+            return true
+        }
+
+        #expect(link.sent.count == 150)
+        #expect(queue.count == 50)
+        #expect(queue.storageCount == 50)
+        #expect(queue.droppedReports == 0)
     }
 
     @Test("a host that keeps stalling is storage bounded even without motion to spare")

@@ -68,6 +68,12 @@ public final class HIDReportQueue<Target: Hashable> {
         items.count - readIndex
     }
 
+    /// entries held in storage, consumed ones included, so a test can prove the
+    /// prefix is dropped rather than kept
+    var storageCount: Int {
+        items.count
+    }
+
     public func report(_ payload: Data, target: Target) {
         makeRoom()
         items.append(.report(payload, target))
@@ -102,6 +108,9 @@ public final class HIDReportQueue<Target: Hashable> {
     /// for the next report to wait, and the remainder stays queued.
     @discardableResult
     public func drain(maxCount: Int = .max, _ emit: (Data, Target) -> Bool) -> Bool {
+        // a link that accepts a few reports and then refuses one leaves through
+        // the guard below, so the prefix has to be dropped on every path
+        defer { compact() }
         var progressed = false
         var emitted = 0
 
@@ -137,7 +146,6 @@ public final class HIDReportQueue<Target: Hashable> {
             }
         }
 
-        compact()
         return progressed
     }
 
