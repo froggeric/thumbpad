@@ -53,11 +53,10 @@ public final class HIDPeripheral: NSObject, ObservableObject {
     private var endpoints: [Endpoint: CBMutableCharacteristic] = [:]
     /// rebuilt only when a central subscribes, unsubscribes or goes inactive
     private var recipientsCache: [CBCentral]?
-    private var loggedDrops = 0
 
     public init(profile: any HIDProfile) {
         self.profile = profile
-        pending = HIDReportQueue(pointerTarget: nil) { motion in
+        let queue = HIDReportQueue<ObjectIdentifier>(pointerTarget: nil) { motion in
             Data([
                 motion.buttons,
                 UInt8(bitPattern: saturatedInt8(motion.dx)),
@@ -65,9 +64,13 @@ public final class HIDPeripheral: NSObject, ObservableObject {
                 UInt8(bitPattern: saturatedInt8(motion.wheel))
             ])
         }
+        pending = queue
         advertisedName = UserDefaults.standard.string(forKey: HIDSettings.advertisedNameKey) ?? profile.identity.name
         cachedReports = profile.identity.seedReports
         super.init()
+        queue.onDrop = { [weak self] count in
+            self?.log.error("dropped \(count, privacy: .public) queued reports, host is not draining")
+        }
     }
 
     public func start() {
@@ -407,14 +410,6 @@ public final class HIDPeripheral: NSObject, ObservableObject {
             if !accepted { isReadyToSendNotification = false }
             return accepted
         }
-        logDroppedReports()
-    }
-
-    /// a host that never drains loses transitions, so say when it happens
-    private func logDroppedReports() {
-        guard pending.droppedReports != loggedDrops else { return }
-        loggedDrops = pending.droppedReports
-        log.error("dropped \(self.loggedDrops, privacy: .public) queued reports, host is not draining")
     }
 
     /// a single report that has to reach its own characteristic, or wait its turn
