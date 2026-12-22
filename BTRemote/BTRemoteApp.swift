@@ -11,6 +11,7 @@ struct BTRemoteApp: App {
         @StateObject private var lowEnergy = HIDPeripheral(profile: Combo())
         @StateObject private var central = HIDCentral()
         @AppStorage(AppSettings.autoAdvertiseKey) private var autoAdvertise = true
+        @StateObject private var watchCommands = WatchCommandReceiver()
     #else
         @StateObject private var lowEnergy = HIDPeripheral(profile: Combo())
         @StateObject private var central = HIDCentral()
@@ -57,6 +58,7 @@ struct BTRemoteApp: App {
                     .environment(\.locale, selectedLanguage.locale)
                     .preferredColorScheme(preferredColorScheme)
                     .onAppear {
+                        watchCommands.attach(hid)
                         central.start()
                         if autoAdvertise { lowEnergy.start() }
                     }
