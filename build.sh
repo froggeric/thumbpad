@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # nix-shell -p xcodegen swiftlint swiftformat xcbeautify --run "unset LD && ./build.sh"
 
-set -e
+set -euo pipefail
 ci_scripts/ci_post_clone.sh
 
 swiftformat --lint .
@@ -33,9 +33,14 @@ codesign --force --sign - --entitlements $PROJECT/entitlements.plist .build/Deri
 
 # iOS
 ios_destination_available() {
-    xcodebuild -project $PROJECT.xcodeproj -scheme $PROJECT -showdestinations -sdk iphoneos 2>/dev/null \
-        | sed -n '/Available destinations/,/Ineligible destinations/p' \
-        | rg -q 'platform:iOS'
+    # captured first: `rg -q` closes the pipe early, which pipefail would read
+    # as a failure even when a destination is listed
+    local destinations available
+    destinations=$(xcodebuild -project $PROJECT.xcodeproj -scheme $PROJECT \
+        -showdestinations -sdk iphoneos 2>/dev/null || true)
+    # the ineligible section lists an iOS placeholder even without the platform
+    available=$(sed -n '/Available destinations/,/Ineligible destinations/p' <<<"$destinations")
+    rg -q 'platform:iOS' <<<"$available"
 }
 
 if ios_destination_available; then
