@@ -12,6 +12,7 @@ struct SettingsView: View {
     @AppStorage(HIDSettings.forceServiceChangedKey) private var forceServiceChanged = true
     @AppStorage(AppSettings.hasSeenWelcomeKey) private var hasSeenWelcome = false
     @AppStorage(AppSettings.colorSchemeKey) private var selectedTheme = "system"
+    @AppStorage(AppSettings.languageKey) private var languageRawValue = AppLanguage.system.rawValue
     #if os(macOS)
         @AppStorage(AppSettings.topEdgeCrossingKey) private var topEdgeCrossing = true
         @AppStorage(AppSettings.ipadVirtualWidthKey) private var ipadVirtualWidth = AppSettings.defaultIPadVirtualWidth
@@ -39,6 +40,15 @@ struct SettingsView: View {
 
     private var form: some View {
         Form {
+            Section {
+                Picker(selection: $languageRawValue) {
+                    ForEach(AppLanguage.allCases) { language in
+                        Text(language.title).tag(language.rawValue)
+                    }
+                } label: {
+                    Label(L10n.Settings.language, systemImage: "globe")
+                }
+            }
             Section(header: Text(L10n.Appearance.settings)) {
                 Picker(L10n.Appearance.settings, selection: $selectedTheme) {
                     Text(L10n.Appearance.system).tag("system")

@@ -20,6 +20,11 @@ struct BTRemoteApp: App {
 
     @StateObject private var deviceNames = DeviceNameStore()
     @AppStorage(AppSettings.colorSchemeKey) private var selectedTheme = "system"
+    @AppStorage(AppSettings.languageKey) private var languageRawValue = AppLanguage.system.rawValue
+
+    private var selectedLanguage: AppLanguage {
+        AppLanguage(rawValue: languageRawValue) ?? .system
+    }
 
     private var preferredColorScheme: ColorScheme? {
         switch selectedTheme {
@@ -49,6 +54,7 @@ struct BTRemoteApp: App {
                     .environmentObject(central)
                     .environmentObject(deviceNames)
                     .environment(\.hid, hid)
+                    .environment(\.locale, selectedLanguage.locale)
                     .preferredColorScheme(preferredColorScheme)
                     .onAppear {
                         central.start()
@@ -61,6 +67,7 @@ struct BTRemoteApp: App {
                     .environmentObject(classic)
                     .environmentObject(deviceNames)
                     .environment(\.hid, hid)
+                    .environment(\.locale, selectedLanguage.locale)
                     .preferredColorScheme(preferredColorScheme)
                     .onAppear { _start() }
                     .onChange(of: transport) { _ in _switch() }

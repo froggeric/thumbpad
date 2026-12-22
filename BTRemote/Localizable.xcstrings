@@ -9,6 +9,12 @@
             "state": "translated",
             "value": "Done"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
         }
       }
     },
@@ -19,6 +25,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Not Now"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "稍后"
           }
         }
       }
@@ -31,6 +43,12 @@
             "state": "translated",
             "value": "Remove All Services"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除所有服务"
+          }
         }
       }
     },
@@ -41,6 +59,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scan"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫描"
           }
         }
       }
@@ -53,6 +77,12 @@
             "state": "translated",
             "value": "Settings"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置"
+          }
         }
       }
     },
@@ -63,6 +93,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Start Advertising"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始广播"
           }
         }
       }
@@ -75,6 +111,12 @@
             "state": "translated",
             "value": "Stop Advertising"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止广播"
+          }
         }
       }
     },
@@ -85,6 +127,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stop Scanning"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止扫描"
           }
         }
       }
@@ -97,6 +145,12 @@
             "state": "translated",
             "value": "Bluetooth Remote"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch4Pad"
+          }
         }
       }
     },
@@ -108,6 +162,12 @@
             "state": "translated",
             "value": "Level"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电量"
+          }
         }
       }
     },
@@ -115,6 +175,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BTRemote"
+          }
+        },
+        "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "BTRemote"
@@ -130,6 +196,12 @@
             "state": "translated",
             "value": "BTRemote"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BTRemote"
+          }
         }
       }
     },
@@ -140,6 +212,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keyboard and Mouse"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "键盘和鼠标"
           }
         }
       }
@@ -152,6 +230,12 @@
             "state": "translated",
             "value": "Off"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已关闭"
+          }
         }
       }
     },
@@ -162,6 +246,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "On"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已开启"
           }
         }
       }
@@ -174,6 +264,12 @@
             "state": "translated",
             "value": "Resetting"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在重置"
+          }
         }
       }
     },
@@ -184,6 +280,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Not Authorized"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未授权"
           }
         }
       }
@@ -196,6 +298,12 @@
             "state": "translated",
             "value": "Unavailable"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不可用"
+          }
         }
       }
     },
@@ -206,6 +314,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unknown"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未知"
           }
         }
       }
@@ -218,6 +332,12 @@
             "state": "translated",
             "value": "Unsupported"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不支持"
+          }
         }
       }
     },
@@ -228,6 +348,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connect"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接"
           }
         }
       }
@@ -240,6 +366,12 @@
             "state": "translated",
             "value": "Disconnect"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "断开连接"
+          }
         }
       }
     },
@@ -250,6 +382,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No paired devices."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有已配对设备。"
           }
         }
       }
@@ -262,6 +400,12 @@
             "state": "translated",
             "value": "Pair your target device with the button below, or from System Settings."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用下方按钮或通过“系统设置”与目标设备配对。"
+          }
         }
       }
     },
@@ -272,6 +416,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pair New Device"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配对新设备"
           }
         }
       }
@@ -284,6 +434,12 @@
             "state": "translated",
             "value": "BT Remote will appear as a keyboard or mouse on the device you pair."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BT Remote 会在待配对设备上显示为键盘或鼠标。"
+          }
         }
       }
     },
@@ -294,6 +450,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Select a device to pair"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择要配对的设备"
           }
         }
       }
@@ -306,6 +468,12 @@
             "state": "translated",
             "value": "Pair BT Remote"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配对 BT Remote"
+          }
         }
       }
     },
@@ -316,6 +484,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ready"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "就绪"
           }
         }
       }
@@ -328,6 +502,12 @@
             "state": "translated",
             "value": "Refresh"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷新"
+          }
         }
       }
     },
@@ -338,6 +518,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "HID Service"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HID 服务"
           }
         }
       }
@@ -350,6 +536,12 @@
             "state": "translated",
             "value": "Connect to %@"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接到 %@"
+          }
         }
       }
     },
@@ -360,6 +552,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "✓ indicates the device is connected."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✓ 表示设备已连接。"
           }
         }
       }
@@ -372,6 +570,12 @@
             "state": "translated",
             "value": "Disconnect from %@"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "断开与 %@ 的连接"
+          }
         }
       }
     },
@@ -382,6 +586,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No devices found."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未找到设备。"
           }
         }
       }
@@ -394,6 +604,12 @@
             "state": "translated",
             "value": "Inactive"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未激活"
+          }
         }
       }
     },
@@ -405,6 +621,12 @@
             "state": "translated",
             "value": "Not Subscribed"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未订阅"
+          }
         }
       }
     },
@@ -412,6 +634,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d dBm"
+          }
+        },
+        "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "%d dBm"
@@ -427,6 +655,12 @@
             "state": "translated",
             "value": "Unknown"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未知"
+          }
         }
       }
     },
@@ -437,6 +671,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unknown Device"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未知设备"
           }
         }
       }
@@ -449,6 +689,12 @@
             "state": "translated",
             "value": "Advertisement"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "广播信息"
+          }
         }
       }
     },
@@ -459,6 +705,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connectable"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可连接"
           }
         }
       }
@@ -471,6 +723,12 @@
             "state": "translated",
             "value": "Device"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设备"
+          }
         }
       }
     },
@@ -481,6 +739,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Done"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
           }
         }
       }
@@ -493,6 +757,12 @@
             "state": "translated",
             "value": "Identifier"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标识符"
+          }
         }
       }
     },
@@ -503,6 +773,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Information"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "信息"
           }
         }
       }
@@ -515,6 +791,12 @@
             "state": "translated",
             "value": "Manufacturer"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "制造商"
+          }
         }
       }
     },
@@ -525,6 +807,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Name"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名称"
           }
         }
       }
@@ -537,6 +825,12 @@
             "state": "translated",
             "value": "Removes all published HID services and drops every connected host. Tap Start Advertising to republish."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除所有已发布的 HID 服务，并断开所有已连接的主机。轻点“开始广播”可重新发布。"
+          }
         }
       }
     },
@@ -547,6 +841,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Advertised Services"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已广播的服务"
           }
         }
       }
@@ -559,6 +859,12 @@
             "state": "translated",
             "value": "Signal"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "信号"
+          }
         }
       }
     },
@@ -569,6 +875,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Device Information"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设备信息"
           }
         }
       }
@@ -581,6 +893,12 @@
             "state": "translated",
             "value": "TX Power"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发射功率"
+          }
         }
       }
     },
@@ -591,6 +909,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Could not capture input. Allow BT Remote in Accessibility and Input Monitoring, then try again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法捕获输入。请在“辅助功能”和“输入监控”中允许 BT Remote，然后重试。"
           }
         }
       }
@@ -603,6 +927,12 @@
             "state": "translated",
             "value": "Enable Direct Input to use the device with your current keyboard and mouse."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启用“直接输入”后，可使用当前键盘和鼠标控制该设备。"
+          }
         }
       }
     },
@@ -613,6 +943,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "New device connected"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新设备已连接"
           }
         }
       }
@@ -625,6 +961,12 @@
             "state": "translated",
             "value": "Enable"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启用"
+          }
         }
       }
     },
@@ -635,6 +977,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connect a hardware keyboard or trackpad to use Direct Input."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接硬件键盘或触控板以使用“直接输入”。"
           }
         }
       }
@@ -647,6 +995,12 @@
             "state": "translated",
             "value": "Open Settings"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开设置"
+          }
         }
       }
     },
@@ -657,6 +1011,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Direct Input needs Accessibility access to capture your current keyboard and mouse. Allow this application in System Settings."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“直接输入”需要“辅助功能”权限才能捕获当前键盘和鼠标。请在“系统设置”中允许此应用。"
           }
         }
       }
@@ -669,6 +1029,12 @@
             "state": "translated",
             "value": "Allow Accessibility access"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许“辅助功能”权限"
+          }
         }
       }
     },
@@ -679,6 +1045,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Press ⌃ + ⌥ (control + option) to release capture."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按下 ⌃ + ⌥（Control + Option）以释放捕获。"
           }
         }
       }
@@ -691,6 +1063,12 @@
             "state": "translated",
             "value": "Direct Input"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直接输入"
+          }
         }
       }
     },
@@ -701,6 +1079,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Device is only LE paired. Pair it from System Settings for Classic mode."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设备仅完成了低功耗蓝牙配对。请先在“系统设置”中配对，再使用经典模式。"
           }
         }
       }
@@ -713,6 +1097,12 @@
             "state": "translated",
             "value": "%@ is not paired. Pair it from System Settings first."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 尚未配对。请先在“系统设置”中配对。"
+          }
         }
       }
     },
@@ -723,6 +1113,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Failed to connect: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接失败：%@"
           }
         }
       }
@@ -735,6 +1131,12 @@
             "state": "translated",
             "value": "Failed to open ACL connection (%@)."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 ACL 连接失败（%@）。"
+          }
         }
       }
     },
@@ -745,6 +1147,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Failed to open L2CAP channel PSM 0x%04X (%@)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 L2CAP 通道 PSM 0x%04X 失败（%@）。"
           }
         }
       }
@@ -757,6 +1165,12 @@
             "state": "translated",
             "value": "Peripheral %@ is no longer available to iOS."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 无法再访问外设 %@。"
+          }
         }
       }
     },
@@ -768,6 +1182,12 @@
             "state": "translated",
             "value": "Failed to publish Bluetooth HID service record."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发布蓝牙 HID 服务记录失败。"
+          }
         }
       }
     },
@@ -778,6 +1198,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Failed to send HID report (%@)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发送 HID 报告失败（%@）。"
           }
         }
       }
@@ -1153,6 +1579,12 @@
             "state": "translated",
             "value": "Alt"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alt"
+          }
         }
       }
     },
@@ -1160,6 +1592,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alt Gr"
+          }
+        },
+        "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "Alt Gr"
@@ -1175,6 +1613,12 @@
             "state": "translated",
             "value": "Arrow keys"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "方向键"
+          }
         }
       }
     },
@@ -1186,6 +1630,12 @@
             "state": "translated",
             "value": "Backspace"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退格"
+          }
         }
       }
     },
@@ -1196,6 +1646,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Caps Lock"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大写锁定"
           }
         }
       }
@@ -1219,6 +1675,12 @@
             "state": "translated",
             "value": "Clear"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除"
+          }
         }
       }
     },
@@ -1226,6 +1688,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ctrl"
+          }
+        },
+        "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "Ctrl"
@@ -1252,6 +1720,12 @@
             "state": "translated",
             "value": "Done"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
         }
       }
     },
@@ -1262,6 +1736,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Down"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向下"
           }
         }
       }
@@ -1274,6 +1754,12 @@
             "state": "translated",
             "value": "Enter"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回车"
+          }
         }
       }
     },
@@ -1284,6 +1770,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "esc"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esc"
           }
         }
       }
@@ -1299,6 +1791,23 @@
         }
       }
     },
+    "keyboard.function": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Function"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "功能键"
+          }
+        }
+      }
+    },
     "keyboard.left": {
       "extractionState": "manual",
       "localizations": {
@@ -1306,6 +1815,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Left"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向左"
           }
         }
       }
@@ -1318,6 +1833,12 @@
             "state": "translated",
             "value": "Live typing"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时输入"
+          }
         }
       }
     },
@@ -1325,6 +1846,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meta"
+          }
+        },
+        "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "Meta"
@@ -1340,6 +1867,12 @@
             "state": "translated",
             "value": "PrtSc"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PrtSc"
+          }
         }
       }
     },
@@ -1350,6 +1883,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Type to send to the device"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入要发送到设备的内容"
           }
         }
       }
@@ -1362,6 +1901,12 @@
             "state": "translated",
             "value": "Right"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向右"
+          }
         }
       }
     },
@@ -1373,6 +1918,12 @@
             "state": "translated",
             "value": "Send"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发送"
+          }
         }
       }
     },
@@ -1380,6 +1931,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shift"
+          }
+        },
+        "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "Shift"
@@ -1395,6 +1952,12 @@
             "state": "translated",
             "value": "Space"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空格"
+          }
         }
       }
     },
@@ -1402,6 +1965,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab"
+          }
+        },
+        "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "Tab"
@@ -1428,6 +1997,12 @@
             "state": "translated",
             "value": "Up"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向上"
+          }
         }
       }
     },
@@ -1438,6 +2013,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Caps"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大写锁定"
           }
         }
       }
@@ -1450,6 +2031,12 @@
             "state": "translated",
             "value": "Num"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数字锁定"
+          }
         }
       }
     },
@@ -1460,6 +2047,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scroll"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滚动锁定"
           }
         }
       }
@@ -1472,6 +2065,12 @@
             "state": "translated",
             "value": "Forward"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快进"
+          }
         }
       }
     },
@@ -1482,6 +2081,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mute"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "静音"
           }
         }
       }
@@ -1494,6 +2099,12 @@
             "state": "translated",
             "value": "Play or Pause"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放或暂停"
+          }
         }
       }
     },
@@ -1504,6 +2115,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rewind"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "倒带"
           }
         }
       }
@@ -1516,6 +2133,12 @@
             "state": "translated",
             "value": "Volume Down"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "降低音量"
+          }
         }
       }
     },
@@ -1526,6 +2149,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Volume Up"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提高音量"
           }
         }
       }
@@ -1538,6 +2167,12 @@
             "state": "translated",
             "value": "Left"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左键"
+          }
         }
       }
     },
@@ -1548,6 +2183,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Middle"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中键"
           }
         }
       }
@@ -1560,6 +2201,12 @@
             "state": "translated",
             "value": "Right"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右键"
+          }
         }
       }
     },
@@ -1570,6 +2217,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scroll Down"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向下滚动"
           }
         }
       }
@@ -1582,6 +2235,12 @@
             "state": "translated",
             "value": "Scroll Up"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向上滚动"
+          }
         }
       }
     },
@@ -1592,6 +2251,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Back"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回"
           }
         }
       }
@@ -1604,6 +2269,12 @@
             "state": "translated",
             "value": "Channel Down"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一个频道"
+          }
         }
       }
     },
@@ -1614,6 +2285,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Channel Up"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一个频道"
           }
         }
       }
@@ -1626,6 +2303,12 @@
             "state": "translated",
             "value": "Closed Captions"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字幕"
+          }
         }
       }
     },
@@ -1636,6 +2319,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Down"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向下"
           }
         }
       }
@@ -1648,6 +2337,12 @@
             "state": "translated",
             "value": "Home"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主页"
+          }
         }
       }
     },
@@ -1658,6 +2353,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Left"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向左"
           }
         }
       }
@@ -1670,6 +2371,12 @@
             "state": "translated",
             "value": "Menu"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "菜单"
+          }
         }
       }
     },
@@ -1680,6 +2387,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mode"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模式"
           }
         }
       }
@@ -1692,6 +2405,12 @@
             "state": "translated",
             "value": "Connect a device in Setup to start."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先在“设置”中连接设备。"
+          }
         }
       }
     },
@@ -1702,6 +2421,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Not Connected"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未连接"
           }
         }
       }
@@ -1714,6 +2439,12 @@
             "state": "translated",
             "value": "Open Setup"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开设置"
+          }
         }
       }
     },
@@ -1724,6 +2455,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Power"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电源"
           }
         }
       }
@@ -1736,6 +2473,12 @@
             "state": "translated",
             "value": "Right"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向右"
+          }
         }
       }
     },
@@ -1746,6 +2489,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Select"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择"
           }
         }
       }
@@ -1758,6 +2507,12 @@
             "state": "translated",
             "value": "Up"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向上"
+          }
         }
       }
     },
@@ -1768,6 +2523,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Battery"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电池"
           }
         }
       }
@@ -1780,6 +2541,12 @@
             "state": "translated",
             "value": "Connection"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接"
+          }
         }
       }
     },
@@ -1790,6 +2557,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Devices"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设备"
           }
         }
       }
@@ -1802,6 +2575,12 @@
             "state": "translated",
             "value": "Direct Input"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直接输入"
+          }
         }
       }
     },
@@ -1812,6 +2591,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Last Error"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近错误"
           }
         }
       }
@@ -1824,6 +2609,12 @@
             "state": "translated",
             "value": "Paired Devices"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已配对设备"
+          }
         }
       }
     },
@@ -1834,6 +2625,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Status"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "状态"
           }
         }
       }
@@ -1846,6 +2643,12 @@
             "state": "translated",
             "value": "Transport Compatibility"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "传输兼容性"
+          }
         }
       }
     },
@@ -1856,6 +2659,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Advanced"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高级"
           }
         }
       }
@@ -1879,6 +2688,12 @@
             "state": "translated",
             "value": "Start advertising on launch"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启动时开始广播"
+          }
         }
       }
     },
@@ -1889,6 +2704,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Advertise as a Bluetooth device automatically when the app opens."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用打开时自动将本设备广播为蓝牙设备。"
           }
         }
       }
@@ -1901,6 +2722,12 @@
             "state": "translated",
             "value": "Connection"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接"
+          }
         }
       }
     },
@@ -1911,6 +2738,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Developer Mode"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开发者模式"
           }
         }
       }
@@ -1923,6 +2756,12 @@
             "state": "translated",
             "value": "Force Service Changed"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "强制服务变更"
+          }
         }
       }
     },
@@ -1933,6 +2772,80 @@
           "stringUnit": {
             "state": "translated",
             "value": "Force a connected device to re-detect services as a workaround for stale GATT cache. Required for initial pairing with Android devices."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "强制已连接设备重新检测服务，以解决 GATT 缓存过期问题。Android 设备首次配对时需要启用。"
+          }
+        }
+      }
+    },
+    "settings.language": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "语言"
+          }
+        }
+      }
+    },
+    "settings.language.english": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "English"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "English"
+          }
+        }
+      }
+    },
+    "settings.language.simplified_chinese": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simplified Chinese"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "简体中文"
+          }
+        }
+      }
+    },
+    "settings.language.system": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟随系统"
           }
         }
       }
@@ -1967,6 +2880,12 @@
             "state": "translated",
             "value": "Reset"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还原设置"
+          }
         }
       }
     },
@@ -1977,6 +2896,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reset all settings? This cannot be undone."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要还原所有设置吗？此操作无法撤销。"
           }
         }
       }
@@ -1989,6 +2914,12 @@
             "state": "translated",
             "value": "Scroll speed"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滚动速度"
+          }
         }
       }
     },
@@ -1999,6 +2930,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Source Code"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "源代码"
           }
         }
       }
@@ -2044,6 +2981,12 @@
             "state": "translated",
             "value": "Tracking speed"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指针速度"
+          }
         }
       }
     },
@@ -2054,6 +2997,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trackpad"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "触控板"
           }
         }
       }
@@ -2066,6 +3015,12 @@
             "state": "translated",
             "value": "✓ indicates the device is active and subscribed."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✓ 表示设备已激活并订阅。"
+          }
         }
       }
     },
@@ -2076,6 +3031,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Advertised Name"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "广播名称"
           }
         }
       }
@@ -2088,6 +3049,12 @@
             "state": "translated",
             "value": "The name other devices see. For best compatibility, keep it to 8 characters or fewer."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他设备看到的名称。为获得最佳兼容性，请保持在 8 个字符以内。"
+          }
         }
       }
     },
@@ -2098,6 +3065,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bluetooth must be on to proceed. Enable it and try again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "必须开启蓝牙才能继续。请开启蓝牙后重试。"
           }
         }
       }
@@ -2110,6 +3083,12 @@
             "state": "translated",
             "value": "Turn On Bluetooth"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启蓝牙"
+          }
         }
       }
     },
@@ -2120,6 +3099,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bluetooth Classic Guide"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "经典蓝牙指南"
           }
         }
       }
@@ -2132,6 +3117,12 @@
             "state": "translated",
             "value": "Under Paired Devices, click \"Pair New Device\", or pair from System Settings."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在“已配对设备”下轻点“配对新设备”，或通过“系统设置”进行配对。"
+          }
         }
       }
     },
@@ -2142,6 +3133,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Select the device you want to use in the window that appears. Make sure the target device is discoverable by going to the Bluetooth screen on the target device."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在弹出的窗口中选择要使用的设备。请打开目标设备的蓝牙界面，确保它可被发现。"
           }
         }
       }
@@ -2154,6 +3151,12 @@
             "state": "translated",
             "value": "Select \"Connect\" to establish a connection. You may need to wait a few seconds before it activates. Occasionally you may need to try again by clicking \"Connect\" a second time to activate a stable connection."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择“连接”以建立连接。设备可能需要几秒钟才能激活。偶尔需要再次轻点“连接”，才能建立稳定连接。"
+          }
         }
       }
     },
@@ -2164,6 +3167,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "If the device still does not respond, remove the pairing on both this device and the target device, then pair again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果设备仍无响应，请在本设备和目标设备上分别移除配对，然后重新配对。"
           }
         }
       }
@@ -2176,6 +3185,12 @@
             "state": "translated",
             "value": "Connect from the target device"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从目标设备连接"
+          }
         }
       }
     },
@@ -2186,6 +3201,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connect from this application"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从此应用连接"
           }
         }
       }
@@ -2198,6 +3219,12 @@
             "state": "translated",
             "value": "Due to platform limitations, the name of the target device cannot be displayed unless it has previously been paired with this device."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受平台限制，目标设备的名称只有在曾与本设备配对后才能显示。"
+          }
         }
       }
     },
@@ -2208,6 +3235,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "You can find this guide at the top of the \"Setup\" tab."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可在“设置”标签页顶部找到本指南。"
           }
         }
       }
@@ -2220,6 +3253,12 @@
             "state": "translated",
             "value": "Apple devices (same Apple Account)"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple 设备（使用同一 Apple 账户）"
+          }
         }
       }
     },
@@ -2230,6 +3269,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tap \"Scan\" under Devices."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在“设备”下轻点“扫描”。"
           }
         }
       }
@@ -2242,6 +3287,12 @@
             "state": "translated",
             "value": "Tap the device to connect. You may also identify a device by using the information button."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点要连接的设备。也可以通过信息按钮识别设备。"
+          }
         }
       }
     },
@@ -2252,6 +3303,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "All other devices"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有其他设备"
           }
         }
       }
@@ -2264,6 +3321,12 @@
             "state": "translated",
             "value": "Ensure this application is open and advertising. You can check this in \"Status\" within the \"Setup\" tab."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "确保此应用已打开并正在广播。可在“设置”标签页的“状态”中查看。"
+          }
         }
       }
     },
@@ -2274,6 +3337,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "On the target device, open Bluetooth settings and pair with \"%@\" or this device's Bluetooth name."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在目标设备上打开蓝牙设置，与“%@”或本设备的蓝牙名称配对。"
           }
         }
       }
@@ -2286,6 +3355,12 @@
             "state": "translated",
             "value": "Select \"Pair\" or \"Connect\" on the target device first, then confirm with \"Pair\" on this device."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先在目标设备上选择“配对”或“连接”，再在本设备上确认“配对”。"
+          }
         }
       }
     },
@@ -2296,6 +3371,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Help"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帮助"
           }
         }
       }
@@ -2308,6 +3389,12 @@
             "state": "translated",
             "value": "Devices paired over iCloud will not show up in iOS Settings > Bluetooth."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过 iCloud 配对的设备不会显示在 iOS 的“设置”>“蓝牙”中。"
+          }
         }
       }
     },
@@ -2318,6 +3405,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bluetooth Low Energy Guide"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "低功耗蓝牙指南"
           }
         }
       }
@@ -2330,6 +3423,12 @@
             "state": "translated",
             "value": "If there is no response on the target, forget the pairing on both devices in their respective Settings, turn Bluetooth off and on, and then initiate pairing again from the target device."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果目标设备无响应，请在两台设备各自的“设置”中忽略该配对，关闭再开启蓝牙，然后从目标设备重新发起配对。"
+          }
         }
       }
     },
@@ -2340,6 +3439,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Video Instructions"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "视频说明"
           }
         }
       }
@@ -2352,6 +3457,12 @@
             "state": "translated",
             "value": "Ascending"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "升序"
+          }
         }
       }
     },
@@ -2362,6 +3473,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Descending"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "降序"
           }
         }
       }
@@ -2374,6 +3491,12 @@
             "state": "translated",
             "value": "Order"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顺序"
+          }
         }
       }
     },
@@ -2384,6 +3507,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sort"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "排序"
           }
         }
       }
@@ -2396,6 +3525,12 @@
             "state": "translated",
             "value": "Advertising"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在广播"
+          }
         }
       }
     },
@@ -2406,6 +3541,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bluetooth"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蓝牙"
+          }
+        }
+      }
+    },
+    "status.connected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connected"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已连接"
           }
         }
       }
@@ -2418,6 +3576,12 @@
             "state": "translated",
             "value": "Connected Peripherals"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已连接的外设"
+          }
         }
       }
     },
@@ -2428,6 +3592,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "HID Service"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HID 服务"
           }
         }
       }
@@ -2440,6 +3610,12 @@
             "state": "translated",
             "value": "Added"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已添加"
+          }
         }
       }
     },
@@ -2450,6 +3626,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Host LEDs"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主机指示灯"
           }
         }
       }
@@ -2462,6 +3644,12 @@
             "state": "translated",
             "value": "Subscribed Centrals"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已订阅的中心设备"
+          }
         }
       }
     },
@@ -2472,6 +3660,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keyboard"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "键盘"
           }
         }
       }
@@ -2484,6 +3678,12 @@
             "state": "translated",
             "value": "Remote"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遥控器"
+          }
         }
       }
     },
@@ -2494,6 +3694,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Settings"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置"
           }
         }
       }
@@ -2506,6 +3712,12 @@
             "state": "translated",
             "value": "Setup"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置"
+          }
         }
       }
     },
@@ -2516,6 +3728,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Classic"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "经典模式"
           }
         }
       }
@@ -2528,6 +3746,12 @@
             "state": "translated",
             "value": "HID (BR/EDR) using Bluetooth Classic."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过经典蓝牙使用 HID（BR/EDR）。"
+          }
         }
       }
     },
@@ -2538,6 +3762,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Android, Linux, ChromeOS, or Apple devices. For other devices, switch to Low Energy mode."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支持 Android、Linux、ChromeOS 或 Apple 设备。其他设备请切换到低功耗模式。"
           }
         }
       }
@@ -2550,6 +3780,12 @@
             "state": "translated",
             "value": "Mode"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模式"
+          }
         }
       }
     },
@@ -2560,6 +3796,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Low Energy"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "低功耗"
           }
         }
       }
@@ -2572,6 +3814,12 @@
             "state": "translated",
             "value": "HID over GATT (HOGP) using Bluetooth Low Energy (BLE)."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过低功耗蓝牙（BLE）使用 GATT 上的 HID（HOGP）。"
+          }
         }
       }
     },
@@ -2582,6 +3830,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apple devices (same Apple Account) and Windows only. For other devices, switch to Classic mode."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅支持使用同一 Apple 账户的 Apple 设备和 Windows。其他设备请切换到经典模式。"
           }
         }
       }
@@ -2594,6 +3848,12 @@
             "state": "translated",
             "value": "No"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "否"
+          }
         }
       }
     },
@@ -2601,6 +3861,12 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "-"
+          }
+        },
+        "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "-"
@@ -2616,6 +3882,12 @@
             "state": "translated",
             "value": "Yes"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "是"
+          }
         }
       }
     },
@@ -2626,6 +3898,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Learn how to connect over Bluetooth. Open the in-app guide or watch the video walkthrough."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "了解如何通过蓝牙连接。打开应用内指南或观看视频教程。"
           }
         }
       }
@@ -2638,6 +3916,12 @@
             "state": "translated",
             "value": "Getting Started"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始使用"
+          }
         }
       }
     },
@@ -2648,6 +3932,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "View Guide"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看指南"
           }
         }
       }

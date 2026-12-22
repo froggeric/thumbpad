@@ -215,3 +215,21 @@ extension L10n {
         }
     }
 }
+
+extension L10n.Settings {
+    static var language: LocalizedStringKey {
+        "settings.language"
+    }
+
+    static var languageSystem: LocalizedStringKey {
+        "settings.language.system"
+    }
+
+    static var languageEnglish: LocalizedStringKey {
+        "settings.language.english"
+    }
+
+    static var languageSimplifiedChinese: LocalizedStringKey {
+        "settings.language.simplified_chinese"
+    }
+}

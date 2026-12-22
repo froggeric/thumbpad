@@ -14,6 +14,7 @@ enum AppSettings {
     static let ipadVirtualHeightKey = "ipadVirtualHeight"
     static let macPointerSensitivityKey = "macPointerSensitivity"
     static let colorSchemeKey = "colorScheme"
+    static let languageKey = "language"
     static let invertScrollKey = "invertScroll"
     static let doubleTapDragKey = "doubleTapDrag"
     static let pinchGestureActionKey = "pinchGestureAction"
