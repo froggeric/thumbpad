@@ -1,0 +1,155 @@
+import Foundation
+
+/// holds input reports for a link that can push one report at a time.
+///
+/// motion is merged into the tail of the queue so a congested link catches up with
+/// the newest pointer position instead of replaying stale ones. every other report
+/// is a control transition, key up and button up included, so those keep their order
+/// and only get dropped when the host stops draining altogether.
+@MainActor
+public final class HIDReportQueue<Target: Hashable> {
+    public struct Motion {
+        public var dx: Int
+        public var dy: Int
+        public var wheel: Int
+        public var buttons: UInt8
+
+        public init(dx: Int = 0, dy: Int = 0, wheel: Int = 0, buttons: UInt8 = 0) {
+            self.dx = dx
+            self.dy = dy
+            self.wheel = wheel
+            self.buttons = buttons
+        }
+
+        var isEmpty: Bool {
+            dx == 0 && dy == 0 && wheel == 0
+        }
+    }
+
+    private enum Item {
+        case report(Data, Target)
+        case motion(Motion, Target)
+    }
+
+    /// beyond this the host has stopped draining, so keep the newest transitions
+    private static var controlLimit: Int { 512 }
+
+    public private(set) var droppedReports = 0
+
+    /// set once the transport knows which endpoint carries pointer motion
+    public var pointerTarget: Target?
+    private let motionPayload: (Motion) -> Data
+    private var items: [Item] = []
+    private var readIndex = 0
+    /// button state of the most recent motion item queued or emitted
+    private var lastButtons: UInt8 = 0
+
+    /// `motionPayload` turns merged deltas back into a report for this transport
+    public init(pointerTarget: Target?, motionPayload: @escaping (Motion) -> Data) {
+        self.pointerTarget = pointerTarget
+        self.motionPayload = motionPayload
+    }
+
+    public var isEmpty: Bool {
+        readIndex >= items.count
+    }
+
+    /// reports waiting, a merged motion counts as one
+    public var count: Int {
+        items.count - readIndex
+    }
+
+    public func report(_ payload: Data, target: Target) {
+        if count >= Self.controlLimit {
+            items.removeFirst()
+            readIndex = max(0, readIndex - 1)
+            droppedReports += 1
+        }
+        items.append(.report(payload, target))
+    }
+
+    /// relative deltas merge into the tail, since anything already queued behind
+    /// them is a transition that has to reach the host first
+    public func motion(_ motion: Motion, target: Target) {
+        guard let pointerTarget, target == pointerTarget else {
+            report(motionPayload(motion), target: target)
+            return
+        }
+
+        if case let .motion(pending, pendingTarget)? = items.last, pending.buttons == motion.buttons {
+            var merged = pending
+            merged.dx += motion.dx
+            merged.dy += motion.dy
+            merged.wheel += motion.wheel
+            items[items.count - 1] = .motion(merged, pendingTarget)
+            return
+        }
+
+        // nothing moved and nothing changed, so there is no report to send
+        if motion.isEmpty, motion.buttons == lastButtons { return }
+
+        items.append(.motion(motion, target))
+        lastButtons = motion.buttons
+    }
+
+    /// pushes as much as the link accepts. `emit` returns false once the link asks
+    /// for the next report to wait, and the remainder stays queued.
+    @discardableResult
+    public func drain(maxCount: Int = .max, _ emit: (Data, Target) -> Bool) -> Bool {
+        var progressed = false
+        var emitted = 0
+
+        while readIndex < items.count, emitted < maxCount {
+            switch items[readIndex] {
+            case let .report(payload, target):
+                guard emit(payload, target) else { return progressed }
+                progressed = true
+                emitted += 1
+                readIndex += 1
+
+            case let .motion(pending, target):
+                let step = Motion(
+                    dx: steps(pending.dx),
+                    dy: steps(pending.dy),
+                    wheel: steps(pending.wheel),
+                    buttons: pending.buttons
+                )
+                guard emit(motionPayload(step), target) else { return progressed }
+                progressed = true
+                emitted += 1
+                lastButtons = step.buttons
+
+                var rest = pending
+                rest.dx -= step.dx
+                rest.dy -= step.dy
+                rest.wheel -= step.wheel
+                if rest.isEmpty {
+                    readIndex += 1
+                } else {
+                    items[readIndex] = .motion(rest, target)
+                }
+            }
+        }
+
+        compactIfDrained()
+        return progressed
+    }
+
+    public func clear() {
+        items.removeAll()
+        readIndex = 0
+        lastButtons = 0
+    }
+
+    private func compactIfDrained() {
+        if readIndex >= items.count {
+            items.removeAll(keepingCapacity: true)
+            readIndex = 0
+        }
+    }
+
+    /// relative fields are signed bytes, and -128 reads as an overflow on some hosts
+    private func steps(_ value: Int) -> Int {
+        max(-127, min(127, value))
+    }
+}

@@ -48,17 +48,22 @@ public final class HIDPeripheral: NSObject, ObservableObject {
     /// replayed on reads + new subscriptions
     private var cachedReports: [UInt8: Data]
 
-    private var pendingReports: [(Data, CBMutableCharacteristic)] = []
-    private var pendingMouseChar: CBMutableCharacteristic?
-    private var pendingMouseDX: Int = 0
-    private var pendingMouseDY: Int = 0
-    private var pendingMouseWheel: Int = 0
-    private var pendingMouseButtons: UInt8 = 0
-    private var lastSentMouseButtons: UInt8 = 0
-    private var hasPendingMouse = false
+    private typealias Endpoint = ObjectIdentifier
+    private var pending: HIDReportQueue<Endpoint>
+    private var endpoints: [Endpoint: CBMutableCharacteristic] = [:]
+    /// rebuilt only when a central subscribes, unsubscribes or goes inactive
+    private var recipientsCache: [CBCentral]?
 
     public init(profile: any HIDProfile) {
         self.profile = profile
+        pending = HIDReportQueue(pointerTarget: nil) { motion in
+            Data([
+                motion.buttons,
+                UInt8(bitPattern: Int8(clamping: motion.dx)),
+                UInt8(bitPattern: Int8(clamping: motion.dy)),
+                UInt8(bitPattern: Int8(clamping: motion.wheel))
+            ])
+        }
         advertisedName = UserDefaults.standard.string(forKey: HIDSettings.advertisedNameKey) ?? profile.identity.name
         cachedReports = profile.identity.seedReports
         super.init()
@@ -100,14 +105,8 @@ public final class HIDPeripheral: NSObject, ObservableObject {
         isAdvertising = false
         isHIDServiceAdded = false
         isReadyToSendNotification = true
-        pendingReports.removeAll()
-        pendingMouseChar = nil
-        pendingMouseDX = 0
-        pendingMouseDY = 0
-        pendingMouseWheel = 0
-        pendingMouseButtons = 0
-        lastSentMouseButtons = 0
-        hasPendingMouse = false
+        pending.clear()
+        recipientsCache = nil
         batteryServiceObj = nil
         deviceInfoServiceObj = nil
         hidServiceObj = nil
@@ -137,6 +136,7 @@ public final class HIDPeripheral: NSObject, ObservableObject {
         } else {
             inactiveCentrals.insert(uuid)
         }
+        recipientsCache = nil
     }
 
     public func updateBatteryLevel(_ level: UInt8) {
@@ -285,6 +285,7 @@ public final class HIDPeripheral: NSObject, ObservableObject {
         let reportChars = identity.reports.map { report in
             let char = makeReportChar(report)
             charsByReport[report] = char
+            endpoints[ObjectIdentifier(char)] = char
             return char
         }
 
@@ -353,121 +354,65 @@ public final class HIDPeripheral: NSObject, ObservableObject {
     private func broadcast(_ data: Data, reportID: UInt8) {
         cachedReports[reportID] = data
         guard let char = charsByReport[HIDReport(reportID, .input)] else { return }
-        if reportID == 1, data.count >= 4 {
-            _ = sendOrAccumulateMouse(data, for: char)
-            return
-        }
-        _ = updateValue(data, for: char)
-    }
-
-    private func sendOrAccumulateMouse(_ data: Data, for char: CBMutableCharacteristic) -> Bool {
-        guard let pManager else { return false }
-        let recipients = activeRecipients()
-        guard !recipients.isEmpty else { return false }
-
-        let buttons = data[data.startIndex]
-        let dx = Int(Int8(bitPattern: data[data.startIndex + 1]))
-        let dy = Int(Int8(bitPattern: data[data.startIndex + 2]))
-        let wheel = Int(Int8(bitPattern: data[data.startIndex + 3]))
-
-        if !isReadyToSendNotification || hasPendingMouse {
-            // Preserve button state transitions instead of overwriting clicks during backpressure.
-            if hasPendingMouse, buttons != pendingMouseButtons {
-                let buttonPacket = Data([buttons, 0, 0, 0])
-                enqueueReport(buttonPacket, for: char)
-            }
-            pendingMouseChar = char
-            pendingMouseButtons = buttons
-            pendingMouseDX += dx
-            pendingMouseDY += dy
-            pendingMouseWheel += wheel
-            hasPendingMouse = true
-            if isReadyToSendNotification {
-                drainPendingBroadcast()
-            }
-            return false
-        }
-
-        let accepted = pManager.updateValue(data, for: char, onSubscribedCentrals: recipients)
-        if accepted {
-            lastSentMouseButtons = buttons
+        let endpoint = endpoint(for: char)
+        if reportID == identity.pointerReportID, data.count >= 4 {
+            pending.motion(
+                HIDReportQueue.Motion(
+                    dx: Int(Int8(bitPattern: data[data.startIndex + 1])),
+                    dy: Int(Int8(bitPattern: data[data.startIndex + 2])),
+                    wheel: Int(Int8(bitPattern: data[data.startIndex + 3])),
+                    buttons: data[data.startIndex]
+                ),
+                target: endpoint
+            )
         } else {
-            isReadyToSendNotification = false
-            pendingMouseChar = char
-            pendingMouseButtons = buttons
-            pendingMouseDX = dx
-            pendingMouseDY = dy
-            pendingMouseWheel = wheel
-            hasPendingMouse = true
+            pending.report(data, target: endpoint)
         }
-        return accepted
+        flushPending()
     }
 
-    private func enqueueReport(_ data: Data, for char: CBMutableCharacteristic) {
-        if pendingReports.count >= 64 {
-            pendingReports.removeFirst()
+    private func endpoint(for char: CBMutableCharacteristic) -> Endpoint {
+        let id = ObjectIdentifier(char)
+        endpoints[id] = char
+        if pending.pointerTarget == nil, identity.pointerReportID != nil,
+           charsByReport[HIDReport(identity.pointerReportID ?? 0, .input)] === char
+        {
+            pending.pointerTarget = id
         }
-        pendingReports.append((data, char))
+        return id
     }
 
+    /// pushes what the link accepts and keeps the rest queued for isReady
+    private func flushPending() {
+        guard let pManager, isReadyToSendNotification, !pending.isEmpty else { return }
+        let recipients = activeRecipients()
+        guard !recipients.isEmpty else { return }
+
+        pending.drain { [weak self] payload, endpoint in
+            guard let self, let char = endpoints[endpoint] else { return true }
+            let accepted = pManager.updateValue(payload, for: char, onSubscribedCentrals: recipients)
+            if !accepted { isReadyToSendNotification = false }
+            return accepted
+        }
+    }
+
+    /// a single report that has to reach its own characteristic, or wait its turn
     @discardableResult
     private func updateValue(_ data: Data, for char: CBMutableCharacteristic) -> Bool {
         guard let pManager else { return false }
         let recipients = activeRecipients()
         guard !recipients.isEmpty else { return false }
-        if !isReadyToSendNotification || !pendingReports.isEmpty {
-            enqueueReport(data, for: char)
-            if isReadyToSendNotification {
-                drainPendingBroadcast()
-            }
+        guard isReadyToSendNotification, pending.isEmpty else {
+            pending.report(data, target: endpoint(for: char))
+            flushPending()
             return false
         }
         let accepted = pManager.updateValue(data, for: char, onSubscribedCentrals: recipients)
         if !accepted {
             isReadyToSendNotification = false
-            enqueueReport(data, for: char)
+            pending.report(data, target: endpoint(for: char))
         }
         return accepted
-    }
-
-    private func drainPendingBroadcast() {
-        guard let pManager else { return }
-        let recipients = activeRecipients()
-        guard !recipients.isEmpty else { return }
-
-        while hasPendingMouse, let char = pendingMouseChar {
-            let sendDX = max(-127, min(127, pendingMouseDX))
-            let sendDY = max(-127, min(127, pendingMouseDY))
-            let sendWheel = max(-127, min(127, pendingMouseWheel))
-            let packet = Data([
-                pendingMouseButtons,
-                UInt8(bitPattern: Int8(sendDX)),
-                UInt8(bitPattern: Int8(sendDY)),
-                UInt8(bitPattern: Int8(sendWheel))
-            ])
-            let accepted = pManager.updateValue(packet, for: char, onSubscribedCentrals: recipients)
-            if accepted {
-                lastSentMouseButtons = pendingMouseButtons
-                pendingMouseDX -= sendDX
-                pendingMouseDY -= sendDY
-                pendingMouseWheel -= sendWheel
-                hasPendingMouse = pendingMouseDX != 0 || pendingMouseDY != 0 || pendingMouseWheel != 0
-            } else {
-                isReadyToSendNotification = false
-                return
-            }
-        }
-
-        while !pendingReports.isEmpty {
-            let (data, char) = pendingReports[0]
-            let accepted = pManager.updateValue(data, for: char, onSubscribedCentrals: recipients)
-            if accepted {
-                pendingReports.removeFirst()
-            } else {
-                isReadyToSendNotification = false
-                return
-            }
-        }
     }
 
     private func _trace(_ message: @autoclosure () -> String) {
@@ -478,15 +423,19 @@ public final class HIDPeripheral: NSObject, ObservableObject {
 
     private func _trackInteraction(from central: CBCentral) {
         centralObjects[central.identifier] = central
+        recipientsCache = nil
         guard !connectedCentrals.contains(central.identifier) else { return }
         connectedCentrals.insert(central.identifier)
         _trace("central tracked: \(central.identifier)")
     }
 
     private func activeRecipients() -> [CBCentral] {
-        subscribedCentrals.keys
+        if let recipientsCache { return recipientsCache }
+        let recipients = subscribedCentrals.keys
             .filter { !inactiveCentrals.contains($0) }
             .compactMap { centralObjects[$0] }
+        recipientsCache = recipients
+        return recipients
     }
 
     private func report(forCharacteristic char: CBCharacteristic) -> HIDReport? {
@@ -563,6 +512,7 @@ extension HIDPeripheral: @preconcurrency CBPeripheralManagerDelegate {
         // latency stretches every report well past a frame
         peripheral.setDesiredConnectionLatency(.low, for: central)
         subscribedCentrals[central.identifier, default: []].insert(characteristic.uuid)
+        recipientsCache = nil
         _trace("subscribe: \(central.identifier) -> \(characteristic.uuid)")
         let boot = identity.boot
         if let report = report(forCharacteristic: characteristic),
@@ -604,12 +554,13 @@ extension HIDPeripheral: @preconcurrency CBPeripheralManagerDelegate {
         } else {
             subscribedCentrals[central.identifier] = chars
         }
+        recipientsCache = nil
         if subscribedCentrals.isEmpty { profile.disconnect() }
     }
 
     public func peripheralManagerIsReady(toUpdateSubscribers peripheral: CBPeripheralManager) {
         isReadyToSendNotification = true
-        drainPendingBroadcast()
+        flushPending()
     }
 
     public func peripheralManager(_ peripheral: CBPeripheralManager, didReceiveRead request: CBATTRequest) {

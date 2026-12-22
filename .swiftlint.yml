@@ -5,6 +5,7 @@ included:
 excluded:
   - DerivedData
   - .build
+  - BTHIDKit/.build
   - app
 
 disabled_rules:

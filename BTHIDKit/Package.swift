@@ -7,6 +7,7 @@ let package = Package(
     platforms: [.iOS(.v15), .macOS(.v12)],
     products: [.library(name: "BTHIDKit", targets: ["BTHIDKit"])],
     targets: [
-        .target(name: "BTHIDKit", resources: [.process("Resources")])
+        .target(name: "BTHIDKit", resources: [.process("Resources")]),
+        .testTarget(name: "BTHIDKitTests", dependencies: ["BTHIDKit"])
     ]
 )

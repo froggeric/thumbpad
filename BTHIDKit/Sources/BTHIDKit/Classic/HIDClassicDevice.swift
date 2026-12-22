@@ -28,6 +28,9 @@
         private var device: IOBluetoothDevice?
         private var controlChannel: IOBluetoothL2CAPChannel?
         private var interruptChannel: IOBluetoothL2CAPChannel?
+        private var pending: HIDReportQueue<UInt8>
+        private var isWriteInFlight = false
+        private var writeBuffer: UnsafeMutableRawPointer?
         @Published public private(set) var isConnecting = false
 
         /// seeded so early GET_REPORT is valid
@@ -45,6 +48,14 @@
         public init(profile: any HIDProfile) {
             self.profile = profile
             lastReports = profile.identity.seedReports
+            pending = HIDReportQueue(pointerTarget: profile.identity.pointerReportID) { motion in
+                Data([
+                    motion.buttons,
+                    UInt8(bitPattern: Int8(clamping: motion.dx)),
+                    UInt8(bitPattern: Int8(clamping: motion.dy)),
+                    UInt8(bitPattern: Int8(clamping: motion.wheel))
+                ])
+            }
             super.init()
         }
 
@@ -218,6 +229,10 @@
         }
 
         public func disconnect() {
+            pending.clear()
+            if let writeBuffer { writeBuffer.deallocate() }
+            writeBuffer = nil
+            isWriteInFlight = false
             profile.disconnect()
             controlChannel?.close()
             interruptChannel?.close()
@@ -273,20 +288,62 @@
 
         private func _sendInputReport(_ reportID: UInt8, payload: Data) {
             lastReports[reportID] = payload
-            guard let interruptChannel else { return }
-            var buffer = Data(capacity: 2 + payload.count)
-            buffer.append(0xA1)
-            buffer.append(reportID)
-            buffer.append(payload)
-            let length = UInt16(buffer.count)
-            buffer.withUnsafeMutableBytes { raw in
-                guard let base = raw.baseAddress else { return }
-                let status = interruptChannel.writeAsync(base, length: length, refcon: nil)
-                if status != kIOReturnSuccess {
-                    lastError = L10n.ErrorMessage.writeFailed(Self._ioReturnCode(status))
-                    log.error("writeAsync interrupt failed \(Self._ioReturnCode(status), privacy: .public)")
-                }
+            guard interruptChannel != nil else { return }
+            if reportID == identity.pointerReportID, payload.count >= 4 {
+                pending.motion(
+                    HIDReportQueue.Motion(
+                        dx: Int(Int8(bitPattern: payload[payload.startIndex + 1])),
+                        dy: Int(Int8(bitPattern: payload[payload.startIndex + 2])),
+                        wheel: Int(Int8(bitPattern: payload[payload.startIndex + 3])),
+                        buttons: payload[payload.startIndex]
+                    ),
+                    target: reportID
+                )
+            } else {
+                pending.report(payload, target: reportID)
             }
+            drainWrites()
+        }
+
+        /// one write in flight, the rest waits for l2capChannelWriteComplete
+        private func drainWrites() {
+            guard !isWriteInFlight, let channel = interruptChannel else { return }
+            pending.drain(maxCount: 1) { [weak self] payload, reportID in
+                guard let self else { return false }
+                return write(reportID: reportID, payload: payload, on: channel)
+            }
+        }
+
+        private func write(reportID: UInt8, payload: Data, on channel: IOBluetoothL2CAPChannel) -> Bool {
+            let length = 2 + payload.count
+            let buffer = UnsafeMutableRawPointer.allocate(byteCount: length, alignment: 1)
+            buffer.storeBytes(of: 0xA1, toByteOffset: 0, as: UInt8.self)
+            buffer.storeBytes(of: reportID, toByteOffset: 1, as: UInt8.self)
+            payload.withUnsafeBytes { raw in
+                guard let base = raw.baseAddress else { return }
+                buffer.advanced(by: 2).copyMemory(from: base, byteCount: payload.count)
+            }
+
+            let status = channel.writeAsync(buffer, length: UInt16(length), refcon: nil)
+            guard status == kIOReturnSuccess else {
+                buffer.deallocate()
+                isWriteInFlight = false
+                lastError = L10n.ErrorMessage.writeFailed(Self._ioReturnCode(status))
+                log.error("writeAsync interrupt failed \(Self._ioReturnCode(status), privacy: .public)")
+                return false
+            }
+
+            writeBuffer = buffer
+            isWriteInFlight = true
+            return true
+        }
+
+        /// the buffer has to outlive the async write, so it is freed here
+        private func _writeCompleted() {
+            writeBuffer?.deallocate()
+            writeBuffer = nil
+            isWriteInFlight = false
+            drainWrites()
         }
 
         fileprivate nonisolated static func _ioReturnCode(_ code: IOReturn) -> String {
@@ -303,7 +360,13 @@
 
         public func l2capChannelClosed(_ channel: IOBluetoothL2CAPChannel!) {
             if channel === controlChannel { controlChannel = nil }
-            if channel === interruptChannel { interruptChannel = nil }
+            if channel === interruptChannel {
+                interruptChannel = nil
+                pending.clear()
+                if let writeBuffer { writeBuffer.deallocate() }
+                writeBuffer = nil
+                isWriteInFlight = false
+            }
             if controlChannel == nil, interruptChannel == nil {
                 profile.disconnect()
                 isReady = false
@@ -330,6 +393,7 @@
             if error != kIOReturnSuccess {
                 log.error("writeComplete error: \(Self._ioReturnCode(error), privacy: .public)")
             }
+            _writeCompleted()
         }
 
         private func _handleHostMessage(on channel: IOBluetoothL2CAPChannel, bytes: Data) {

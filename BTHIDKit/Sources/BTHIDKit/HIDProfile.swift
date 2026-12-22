@@ -34,6 +34,8 @@ public struct HIDIdentity {
     /// answers input reads before first send
     public let seedReports: [UInt8: Data]
     public let batteryReportID: UInt8?
+    /// the report whose deltas may be merged while the link is busy
+    public let pointerReportID: UInt8?
     public let boot: BootReports?
     public let classOfDevice: UInt32
     /// add HID SDP
@@ -52,6 +54,7 @@ public struct HIDIdentity {
         reports: [HIDReport],
         seedReports: [UInt8: Data],
         batteryReportID: UInt8? = nil,
+        pointerReportID: UInt8? = nil,
         boot: BootReports? = nil,
         classOfDevice: UInt32,
         sdp: [String: Any],
@@ -67,6 +70,7 @@ public struct HIDIdentity {
         self.reports = reports
         self.seedReports = seedReports
         self.batteryReportID = batteryReportID
+        self.pointerReportID = pointerReportID
         self.boot = boot
         self.classOfDevice = classOfDevice
         self.sdp = sdp
