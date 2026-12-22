@@ -1,15 +1,16 @@
 name: Build macOS (Ad-Hoc)
 
+# a tag is published by build.yml alone, which owns the release and its signed
+# assets. this workflow builds the ad-hoc app on every push and only publishes
+# when a version is asked for by hand, so the two never race for the same release
 on:
   push:
     branches:
       - main
-    tags:
-      - "v*.*.*"
   workflow_dispatch:
     inputs:
       version:
-        description: "v*.*.*"
+        description: "publish this version as a release, for example v0.0.5"
         required: false
         type: string
 
@@ -26,6 +27,19 @@ jobs:
           chmod +x ci_scripts/ci_post_clone.sh
           ./ci_scripts/ci_post_clone.sh
 
+      - name: Test
+        run: |
+          swift test --package-path BTHIDKit
+          xcodebuild \
+            -project BTRemote.xcodeproj \
+            -scheme BTRemote \
+            -configuration Debug \
+            -destination "platform=macOS" \
+            -derivedDataPath .build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            test
+
       - name: Build macOS App
         run: |
           xcodebuild \
@@ -38,39 +52,39 @@ jobs:
             build
           codesign --force --deep --sign - --entitlements BTRemote/entitlements.plist .build/DerivedData/Build/Products/Release/BTRemote.app
 
-      # the artifact action already packs what it is given, so the bundle goes up
-      # as it is and only the release asset is zipped
+      # the artifact action drops file modes, so the bundle is zipped once here
+      # and that zip is what a download and the release both get
+      - name: Package App
+        run: |
+          mkdir -p dist
+          ditto -c -k --sequesterRsrc --keepParent .build/DerivedData/Build/Products/Release/BTRemote.app dist/BTRemote-macOS.zip
+          unzip -l dist/BTRemote-macOS.zip | tail -1
+
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
           name: BTRemote-macOS
-          path: .build/DerivedData/Build/Products/Release/BTRemote.app
+          path: dist/BTRemote-macOS.zip
           if-no-files-found: error
 
   release:
     needs: build-macos
-    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.version != '')
-    runs-on: macos-latest
+    if: inputs.version != ''
+    runs-on: ubuntu-latest
     permissions:
       contents: write
     env:
-      TAG: ${{ inputs.version || github.ref_name }}
+      TAG: ${{ inputs.version }}
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: BTRemote-macOS
           path: dist
 
-      - name: Package App
-        run: ditto -c -k --sequesterRsrc --keepParent dist/BTRemote.app "dist/BTRemote-${TAG}-macOS.zip"
-
       - name: Publish Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "dist/BTRemote-${TAG}-macOS.zip" --clobber
-          else
-            gh release create "$TAG" "dist/BTRemote-${TAG}-macOS.zip" --title "$TAG" --generate-notes
-          fi
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --generate-notes
+          gh release upload "$TAG" "dist/BTRemote-macOS.zip" --clobber
