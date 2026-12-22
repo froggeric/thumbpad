@@ -34,6 +34,8 @@
         /// control replies queue in order: each host request needs its own answer,
         /// and they are not coalescable the way motion is
         private var controlQueue = ControlReplyQueue()
+        /// counts refused control writes, since a refusal produces no completion
+        private var controlAttempts = 0
         /// stamped into every write, so a completion from a channel that has
         /// already been replaced cannot free the current one's buffer
         private var generation: UInt = 0
@@ -255,6 +257,7 @@
         public func disconnect() {
             pending.clear()
             controlQueue.removeAll()
+            controlAttempts = 0
             // the channels are still open here, so a write may still be reading,
             // and the slot parks that buffer instead of freeing it underneath
             interruptSlot.abandon()
@@ -504,14 +507,12 @@
         }
 
         /// control replies are small and rare, but the channel still reads the
-        /// buffer after writeAsync returns, so they queue behind each other
+        /// buffer after writeAsync returns, so they queue behind each other.
+        /// the reply is queued before the attempt, so a failure cannot lose it
         private func queueControl(header: UInt8, payload: Data) {
             guard controlChannel != nil else { return }
-            guard !controlSlot.isInFlight, controlQueue.isEmpty else {
-                controlQueue.append(ControlReplyQueue.Reply(header: header, payload: payload))
-                return
-            }
-            writeControl(header: header, payload: payload)
+            controlQueue.append(ControlReplyQueue.Reply(header: header, payload: payload))
+            drainControlWrites()
         }
 
         @discardableResult
@@ -534,10 +535,28 @@
         }
 
         private func drainControlWrites() {
-            guard controlChannel != nil, !controlSlot.isInFlight, let next = controlQueue.next() else { return }
-            if !writeControl(header: next.header, payload: next.payload) {
-                controlQueue.prepend(next)
+            guard controlChannel != nil, !controlSlot.isInFlight else { return }
+            guard let next = controlQueue.next() else {
+                controlAttempts = 0
+                return
             }
+
+            if writeControl(header: next.header, payload: next.payload) {
+                controlAttempts = 0
+                return
+            }
+
+            controlQueue.prepend(next)
+            controlAttempts += 1
+            guard controlAttempts < 3 else {
+                // the channel refuses every write, so the link is done
+                lastError = L10n.ErrorMessage.writeFailed("control channel refused the write")
+                controlAttempts = 0
+                disconnect()
+                return
+            }
+
+            Task { @MainActor [weak self] in self?.drainControlWrites() }
         }
     }
 
