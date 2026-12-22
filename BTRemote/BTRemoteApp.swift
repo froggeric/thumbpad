@@ -26,9 +26,9 @@ struct BTRemoteApp: App {
 
     private var hid: HIDInput {
         #if os(macOS)
-            return HIDInput.make(lowEnergy: lowEnergy, central: central, classic: classic, transport: transport)
+            HIDInput.make(lowEnergy: lowEnergy, central: central, classic: classic, transport: transport)
         #else
-            return HIDInput.make(lowEnergy: lowEnergy, central: central)
+            HIDInput.make(lowEnergy: lowEnergy, central: central)
         #endif
     }
 

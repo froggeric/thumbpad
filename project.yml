@@ -35,11 +35,6 @@ targets:
           - entitlements.plist
       - path: BTRemote/entitlements.plist
         buildPhase: none
-    resources:
-      - BTRemote/Assets.xcassets
-      - BTRemote/PrivacyInfo.xcprivacy
-      - BTRemote/Resources/company_ids.json
-      - BTRemote/Resources/service_uuids.json
     dependencies:
       - package: BTHIDKit
     settings:

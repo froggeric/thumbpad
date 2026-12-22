@@ -397,8 +397,8 @@ public final class HIDPeripheral: NSObject, ObservableObject {
         // fallback for restored characteristics
         if char.uuid == GATT.report,
            let descriptor = (char as? CBMutableCharacteristic)?
-           .descriptors?
-           .first(where: { $0.uuid == GATT.reportReference }),
+               .descriptors?
+               .first(where: { $0.uuid == GATT.reportReference }),
            let value = descriptor.value as? Data,
            value.count >= 2,
            let type = ReportType(rawValue: value[value.startIndex + 1])
