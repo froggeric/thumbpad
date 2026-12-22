@@ -15,22 +15,28 @@ final class PointerCoalescer {
     private var pendingX: CGFloat = 0
     private var pendingY: CGFloat = 0
     private var buttons: MouseButtons = []
+    private let driver: FrameDriver
     private var isDriving = false
+    private var idleTicks = 0
 
-    #if os(iOS)
-        private var displayLink: CADisplayLink?
-    #else
-        private var timer: Timer?
-    #endif
+    /// a drag pauses between strokes, and rebuilding a display link each time
+    /// costs more than keeping it warm for a moment
+    private let idleGraceTicks = 120
 
-    init(send: @escaping (MouseReport) -> Void) {
+    init(driver: FrameDriver? = nil, send: @escaping (MouseReport) -> Void) {
+        self.driver = driver ?? PlatformFrameDriver()
         self.send = send
+    }
+
+    var isDriverRunning: Bool {
+        isDriving
     }
 
     func add(dx: CGFloat, dy: CGFloat, buttons: MouseButtons = []) {
         pendingX += dx
         pendingY += dy
         self.buttons = buttons
+        idleTicks = 0
         if !isDriving { startDriver() }
     }
 
@@ -43,8 +49,8 @@ final class PointerCoalescer {
         var restX = x
         var restY = y
         repeat {
-            let stepX = Int8(clamping: restX)
-            let stepY = Int8(clamping: restY)
+            let stepX = saturatedInt8(restX)
+            let stepY = saturatedInt8(restY)
             send(MouseReport(buttons: buttons, dX: stepX, dY: stepY))
             restX -= Int(stepX)
             restY -= Int(stepY)
@@ -53,15 +59,8 @@ final class PointerCoalescer {
 
     private func startDriver() {
         isDriving = true
-        #if os(iOS)
-            let link = CADisplayLink(target: self, selector: #selector(tick))
-            link.add(to: .main, forMode: .common)
-            displayLink = link
-        #else
-            let timer = Timer(timeInterval: 1.0 / 120, target: self, selector: #selector(tick), userInfo: nil, repeats: true)
-            RunLoop.main.add(timer, forMode: .common)
-            self.timer = timer
-        #endif
+        idleTicks = 0
+        driver.start { [weak self] in self?.tick() }
     }
 
     /// drops queued motion without sending it, used when the host disconnects
@@ -74,20 +73,18 @@ final class PointerCoalescer {
 
     private func stopDriver() {
         isDriving = false
-        #if os(iOS)
-            displayLink?.invalidate()
-            displayLink = nil
-        #else
-            timer?.invalidate()
-            timer = nil
-        #endif
+        driver.stop()
     }
 
-    @objc private func tick() {
+    private func tick() {
         flush()
-        // stop between frames but keep the sub-pixel remainder for the next move
+        // the sub-pixel remainder stays for the next move, and the driver only
+        // winds down once the motion has actually stopped
         if abs(pendingX) < 1, abs(pendingY) < 1 {
-            stopDriver()
+            idleTicks += 1
+            if idleTicks >= idleGraceTicks { stopDriver() }
+        } else {
+            idleTicks = 0
         }
     }
 }
