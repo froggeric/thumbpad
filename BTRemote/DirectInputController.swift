@@ -460,14 +460,15 @@
             }
         }
 
-        /// full precision, so a flick past 127 counts is split rather than clipped
+        /// full precision, so a flick past 127 counts is split rather than clipped,
+        /// and the fraction a trackpad reports per event still adds up over time
         private func scaleDelta(rawDX: Double, rawDY: Double) -> (CGFloat, CGFloat) {
             residualX += rawDX * pointerSensitivity
             residualY += rawDY * pointerSensitivity
-            let dx = residualX
-            let dy = residualY
-            residualX = 0
-            residualY = 0
+            let dx = residualX.rounded(.towardZero)
+            let dy = residualY.rounded(.towardZero)
+            residualX -= dx
+            residualY -= dy
             return (CGFloat(dx), CGFloat(dy))
         }
 
