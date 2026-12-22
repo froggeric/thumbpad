@@ -64,6 +64,14 @@ final class PointerCoalescer {
         #endif
     }
 
+    /// drops queued motion without sending it, used when the host disconnects
+    func cancel() {
+        pendingX = 0
+        pendingY = 0
+        buttons = []
+        stopDriver()
+    }
+
     private func stopDriver() {
         isDriving = false
         #if os(iOS)
@@ -77,10 +85,8 @@ final class PointerCoalescer {
 
     @objc private func tick() {
         flush()
-        // sub-pixel residue would keep the driver alive forever
+        // stop between frames but keep the sub-pixel remainder for the next move
         if abs(pendingX) < 1, abs(pendingY) < 1 {
-            pendingX = 0
-            pendingY = 0
             stopDriver()
         }
     }

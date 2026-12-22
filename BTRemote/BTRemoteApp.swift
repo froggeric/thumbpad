@@ -20,6 +20,8 @@ struct BTRemoteApp: App {
     #endif
 
     @StateObject private var deviceNames = DeviceNameStore()
+    /// shared across every rebuild of hid so one coalescer survives a drag
+    @StateObject private var sender = HIDSender()
     @AppStorage(AppSettings.colorSchemeKey) private var selectedTheme = "system"
     @AppStorage(AppSettings.languageKey) private var languageRawValue = AppLanguage.system.rawValue
 
@@ -41,9 +43,9 @@ struct BTRemoteApp: App {
 
     private var hid: HIDInput {
         #if os(macOS)
-            HIDInput.make(lowEnergy: lowEnergy, central: central, classic: classic, transport: transport)
+            HIDInput.make(lowEnergy: lowEnergy, central: central, classic: classic, transport: transport, sender: sender)
         #else
-            HIDInput.make(lowEnergy: lowEnergy, central: central)
+            HIDInput.make(lowEnergy: lowEnergy, central: central, sender: sender)
         #endif
     }
 
@@ -62,6 +64,9 @@ struct BTRemoteApp: App {
                         central.start()
                         if autoAdvertise { lowEnergy.start() }
                     }
+                    .onChange(of: hid.isConnected) { connected in
+                        if !connected { sender.detach() }
+                    }
             #else
                 ContentView()
                     .environmentObject(lowEnergy)
@@ -73,6 +78,9 @@ struct BTRemoteApp: App {
                     .preferredColorScheme(preferredColorScheme)
                     .onAppear { _start() }
                     .onChange(of: transport) { _ in _switch() }
+                    .onChange(of: hid.isConnected) { connected in
+                        if !connected { sender.detach() }
+                    }
             #endif
         }
     }
@@ -89,6 +97,9 @@ struct BTRemoteApp: App {
         }
 
         private func _switch() {
+            // the next transport gets the motion still queued for this one
+            sender.flush()
+            sender.detach()
             lowEnergy.stop()
             classic.stop()
             _start()

@@ -8,12 +8,12 @@ import SwiftUI
 
 struct HIDInput {
     let send: (UInt8, Data) -> Void
+    let sender: HIDSender?
     let updateBattery: (UInt8) -> Void
     let isActive: Bool
     let isConnected: Bool
     let activeError: String?
     let batteryLevel: UInt8
-    let pointer: PointerCoalescer?
 
     func sendMouse(_ report: MouseReport) {
         send(ReportID.mouse.rawValue, report.data)
@@ -52,25 +52,25 @@ struct HIDInput {
     /// holds the button past the press so hosts register a real click
     @MainActor
     func click(_ button: MouseButtons) {
-        pointer?.flush()
+        sender?.flush()
         sendMouse(MouseReport(buttons: button))
-        let sender = sendMouse
+        let release = sender
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 25_000_000)
-            sender(.zero)
+            release?.sendMouse(.zero)
         }
     }
 
     /// accumulates so slow drags keep sub-pixel motion and fast drags are not clipped
     @MainActor
     func move(dx: CGFloat, dy: CGFloat, buttons: MouseButtons = []) {
-        pointer?.add(dx: dx, dy: dy, buttons: buttons)
+        sender?.move(dx: dx, dy: dy, buttons: buttons)
     }
 
     /// sends whatever the coalescer still holds, before a mouse button changes
     @MainActor
     func flushPointer() {
-        pointer?.flush()
+        sender?.flush()
     }
 
     func scroll(_ wheel: Int8) {
@@ -110,43 +110,50 @@ struct HIDInput {
 extension HIDInput {
     #if os(macOS)
         @MainActor
-        static func make(lowEnergy: HIDPeripheral, central: HIDCentral, classic: HIDClassicDevice, transport: Transport) -> HIDInput {
-            guard transport == .classic else { return _lowEnergy(lowEnergy, central) }
+        static func make(
+            lowEnergy: HIDPeripheral,
+            central: HIDCentral,
+            classic: HIDClassicDevice,
+            transport: Transport,
+            sender: HIDSender
+        ) -> HIDInput {
+            guard transport == .classic else { return _lowEnergy(lowEnergy, central, sender) }
+            sender.attach { classic.send($0, $1) }
             return HIDInput(
-                send: { classic.send($0, $1) },
+                send: { sender.send($0, $1) },
+                sender: sender,
                 updateBattery: { classic.updateBatteryLevel($0) },
                 isActive: classic.isSDPPublished,
                 isConnected: classic.connectedAddress != nil,
                 activeError: classic.lastError,
-                batteryLevel: classic.batteryLevel,
-                pointer: PointerCoalescer { classic.send(ReportID.mouse.rawValue, $0.data) }
+                batteryLevel: classic.batteryLevel
             )
         }
     #else
         @MainActor
-        static func make(lowEnergy: HIDPeripheral, central: HIDCentral) -> HIDInput {
-            _lowEnergy(lowEnergy, central)
+        static func make(lowEnergy: HIDPeripheral, central: HIDCentral, sender: HIDSender) -> HIDInput {
+            _lowEnergy(lowEnergy, central, sender)
         }
     #endif
 
     static var unavailable: HIDInput {
         HIDInput(
-            send: { _, _ in }, updateBattery: { _ in },
-            isActive: false, isConnected: false, activeError: nil, batteryLevel: 0,
-            pointer: nil
+            send: { _, _ in }, sender: nil, updateBattery: { _ in },
+            isActive: false, isConnected: false, activeError: nil, batteryLevel: 0
         )
     }
 
     @MainActor
-    private static func _lowEnergy(_ lowEnergy: HIDPeripheral, _ central: HIDCentral) -> HIDInput {
-        HIDInput(
-            send: { lowEnergy.send($0, $1) },
+    private static func _lowEnergy(_ lowEnergy: HIDPeripheral, _ central: HIDCentral, _ sender: HIDSender) -> HIDInput {
+        sender.attach { lowEnergy.send($0, $1) }
+        return HIDInput(
+            send: { sender.send($0, $1) },
+            sender: sender,
             updateBattery: { lowEnergy.updateBatteryLevel($0) },
             isActive: lowEnergy.isHIDServiceAdded,
             isConnected: lowEnergy.connectedCentrals.contains { !lowEnergy.inactiveCentrals.contains($0) } || !central.connected.isEmpty,
             activeError: lowEnergy.lastError ?? central.lastError,
-            batteryLevel: lowEnergy.batteryLevel,
-            pointer: PointerCoalescer { lowEnergy.send(ReportID.mouse.rawValue, $0.data) }
+            batteryLevel: lowEnergy.batteryLevel
         )
     }
 }
@@ -156,10 +163,16 @@ extension EnvironmentValues {
 }
 
 enum Haptics {
+    #if os(iOS)
+        /// one generator kept warm, preparing a new one costs a round trip to the taptic engine
+        @MainActor private static let generator = UIImpactFeedbackGenerator(style: .light)
+    #endif
+
     @MainActor
     static func tap() {
         #if os(iOS)
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            generator.impactOccurred()
+            generator.prepare()
         #endif
     }
 }
