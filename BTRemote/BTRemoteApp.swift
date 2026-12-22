@@ -56,16 +56,18 @@ struct BTRemoteApp: App {
                     .environmentObject(lowEnergy)
                     .environmentObject(central)
                     .environmentObject(deviceNames)
+                    .environmentObject(sender)
                     .environment(\.hid, hid)
                     .environment(\.locale, selectedLanguage.locale)
                     .preferredColorScheme(preferredColorScheme)
                     .onAppear {
                         watchCommands.attach(hid)
+                        sender.attach("lowEnergy") { lowEnergy.send($0, $1) }
                         central.start()
                         if autoAdvertise { lowEnergy.start() }
                     }
                     .onChange(of: hid.isConnected) { connected in
-                        if !connected { sender.detach() }
+                        if !connected { sender.dropPending() }
                     }
             #else
                 ContentView()
@@ -73,13 +75,14 @@ struct BTRemoteApp: App {
                     .environmentObject(central)
                     .environmentObject(classic)
                     .environmentObject(deviceNames)
+                    .environmentObject(sender)
                     .environment(\.hid, hid)
                     .environment(\.locale, selectedLanguage.locale)
                     .preferredColorScheme(preferredColorScheme)
                     .onAppear { _start() }
                     .onChange(of: transport) { _ in _switch() }
                     .onChange(of: hid.isConnected) { connected in
-                        if !connected { sender.detach() }
+                        if !connected { sender.dropPending() }
                     }
             #endif
         }
@@ -89,8 +92,10 @@ struct BTRemoteApp: App {
         private func _start() {
             switch transport {
             case .classic:
+                sender.attach("classic") { classic.send($0, $1) }
                 classic.start()
             case .lowEnergy:
+                sender.attach("lowEnergy") { lowEnergy.send($0, $1) }
                 lowEnergy.start()
                 central.start()
             }

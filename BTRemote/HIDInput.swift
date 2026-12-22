@@ -118,7 +118,6 @@ extension HIDInput {
             sender: HIDSender
         ) -> HIDInput {
             guard transport == .classic else { return _lowEnergy(lowEnergy, central, sender) }
-            sender.attach { classic.send($0, $1) }
             return HIDInput(
                 send: { sender.send($0, $1) },
                 sender: sender,
@@ -145,8 +144,7 @@ extension HIDInput {
 
     @MainActor
     private static func _lowEnergy(_ lowEnergy: HIDPeripheral, _ central: HIDCentral, _ sender: HIDSender) -> HIDInput {
-        sender.attach { lowEnergy.send($0, $1) }
-        return HIDInput(
+        HIDInput(
             send: { sender.send($0, $1) },
             sender: sender,
             updateBattery: { lowEnergy.updateBatteryLevel($0) },

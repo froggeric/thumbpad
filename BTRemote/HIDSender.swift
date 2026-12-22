@@ -10,6 +10,7 @@ import SwiftUI
 @MainActor
 final class HIDSender: ObservableObject {
     private var transport: ((UInt8, Data) -> Void)?
+    private var transportKey: String?
     private var pointer: PointerCoalescer!
 
     init() {
@@ -18,20 +19,37 @@ final class HIDSender: ObservableObject {
         }
     }
 
-    /// swaps the link, draining whatever the previous one still held
-    func attach(_ transport: @escaping (UInt8, Data) -> Void) {
+    /// swaps the link, draining whatever the previous one still held.
+    ///
+    /// the key makes this idempotent: a scene rebuild re-evaluates the input
+    /// snapshot many times per drag, and flushing the coalescer on each of those
+    /// would cut the pointer motion short.
+    func attach(_ key: String, _ transport: @escaping (UInt8, Data) -> Void) {
+        guard key != transportKey else { return }
         if self.transport != nil { pointer.flush() }
+        transportKey = key
         self.transport = transport
     }
 
-    /// the host went away, so queued motion is stale
+    /// the host went away, so queued motion is stale, but the link stays: the
+    /// same transport is still the one to talk to when it comes back
+    func dropPending() {
+        pointer.cancel()
+    }
+
+    /// the transport itself changed, so the link goes with it
     func detach() {
         pointer.cancel()
         transport = nil
+        transportKey = nil
     }
+
+    /// reports handed to a transport since launch, for the diagnostics row
+    private(set) var sentReports = 0
 
     func send(_ id: UInt8, _ data: Data) {
         transport?(id, data)
+        sentReports += 1
     }
 
     func sendMouse(_ report: MouseReport) {
