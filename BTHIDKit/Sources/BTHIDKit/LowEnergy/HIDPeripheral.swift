@@ -460,6 +460,9 @@ extension HIDPeripheral: @preconcurrency CBPeripheralManagerDelegate {
         didSubscribeTo characteristic: CBCharacteristic
     ) {
         _trackInteraction(from: central)
+        // shortest connection interval the stack allows, otherwise the default
+        // latency stretches every report well past a frame
+        peripheral.setDesiredConnectionLatency(.low, for: central)
         subscribedCentrals[central.identifier, default: []].insert(characteristic.uuid)
         _trace("subscribe: \(central.identifier) -> \(characteristic.uuid)")
         let boot = identity.boot

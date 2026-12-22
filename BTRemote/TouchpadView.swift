@@ -9,7 +9,7 @@
     struct TouchpadView: UIViewRepresentable {
         var moveSensitivity: CGFloat
         var scrollSensitivity: CGFloat
-        var onMove: (Int8, Int8) -> Void
+        var onMove: (CGFloat, CGFloat) -> Void
         var onScroll: (Int8) -> Void
         var onLeftClick: () -> Void
         var onRightClick: () -> Void
@@ -60,7 +60,7 @@
         final class Coordinator: NSObject, UIGestureRecognizerDelegate {
             var moveSensitivity: CGFloat = 1
             var scrollSensitivity: CGFloat = 1
-            var onMove: (Int8, Int8) -> Void = { _, _ in }
+            var onMove: (CGFloat, CGFloat) -> Void = { _, _ in }
             var onScroll: (Int8) -> Void = { _ in }
             var onLeftClick: () -> Void = {}
             var onRightClick: () -> Void = {}
@@ -71,7 +71,7 @@
             @objc func handleMove(_ pan: UIPanGestureRecognizer) {
                 guard let view = pan.view else { return }
                 let t = pan.translation(in: view)
-                onMove(HIDInput.clamp(t.x * moveSensitivity), HIDInput.clamp(t.y * moveSensitivity))
+                onMove(t.x * moveSensitivity, t.y * moveSensitivity)
                 pan.setTranslation(.zero, in: view)
             }
 

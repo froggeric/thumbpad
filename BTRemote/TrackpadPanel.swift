@@ -40,14 +40,14 @@ struct TrackpadPanel: View {
             .gesture(
                 DragGesture()
                     .onChanged { value in
-                        let dx = HIDInput.clamp((value.translation.width - dragOffset.width) * touchpadSensitivity)
-                        let dy = HIDInput.clamp((value.translation.height - dragOffset.height) * touchpadSensitivity)
+                        let dx = (value.translation.width - dragOffset.width) * touchpadSensitivity
+                        let dy = (value.translation.height - dragOffset.height) * touchpadSensitivity
                         dragOffset = value.translation
                         hid.move(dx: dx, dy: dy)
                     }
                     .onEnded { _ in
                         dragOffset = .zero
-                        hid.sendMouse(.zero)
+                        hid.flushPointer()
                     }
             )
         #endif

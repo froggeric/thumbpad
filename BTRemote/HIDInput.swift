@@ -13,6 +13,7 @@ struct HIDInput {
     let isConnected: Bool
     let activeError: String?
     let batteryLevel: UInt8
+    let pointer: PointerCoalescer?
 
     func sendMouse(_ report: MouseReport) {
         send(ReportID.mouse.rawValue, report.data)
@@ -41,8 +42,16 @@ struct HIDInput {
         sendMouse(.zero)
     }
 
-    func move(dx: Int8, dy: Int8) {
-        sendMouse(MouseReport(dX: dx, dY: dy))
+    /// accumulates so slow drags keep sub-pixel motion and fast drags are not clipped
+    @MainActor
+    func move(dx: CGFloat, dy: CGFloat) {
+        pointer?.add(dx: dx, dy: dy)
+    }
+
+    /// sends whatever the coalescer still holds, before a mouse button changes
+    @MainActor
+    func flushPointer() {
+        pointer?.flush()
     }
 
     func scroll(_ wheel: Int8) {
@@ -90,7 +99,8 @@ extension HIDInput {
                 isActive: classic.isSDPPublished,
                 isConnected: classic.connectedAddress != nil,
                 activeError: classic.lastError,
-                batteryLevel: classic.batteryLevel
+                batteryLevel: classic.batteryLevel,
+                pointer: PointerCoalescer { classic.send(ReportID.mouse.rawValue, $0.data) }
             )
         }
     #else
@@ -103,7 +113,8 @@ extension HIDInput {
     static var unavailable: HIDInput {
         HIDInput(
             send: { _, _ in }, updateBattery: { _ in },
-            isActive: false, isConnected: false, activeError: nil, batteryLevel: 0
+            isActive: false, isConnected: false, activeError: nil, batteryLevel: 0,
+            pointer: nil
         )
     }
 
@@ -115,7 +126,8 @@ extension HIDInput {
             isActive: lowEnergy.isHIDServiceAdded,
             isConnected: lowEnergy.connectedCentrals.contains { !lowEnergy.inactiveCentrals.contains($0) } || !central.connected.isEmpty,
             activeError: lowEnergy.lastError ?? central.lastError,
-            batteryLevel: lowEnergy.batteryLevel
+            batteryLevel: lowEnergy.batteryLevel,
+            pointer: PointerCoalescer { lowEnergy.send(ReportID.mouse.rawValue, $0.data) }
         )
     }
 }

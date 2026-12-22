@@ -19,21 +19,27 @@
 
         private var sendKeyboard: ((KeyboardReport) -> Void)?
         private var sendMouse: ((MouseReport) -> Void)?
+        private var movePointer: (@MainActor (CGFloat, CGFloat) -> Void)?
         private var onRelease: (() -> Void)?
 
         func start(_ hid: HIDInput) {
-            start(sendKeyboard: hid.sendKeyboard, sendMouse: hid.sendMouse, onRelease: {})
+            start(
+                sendKeyboard: hid.sendKeyboard, sendMouse: hid.sendMouse,
+                movePointer: { dx, dy in hid.move(dx: dx, dy: dy) }, onRelease: {}
+            )
         }
 
         func start(
             sendKeyboard: @escaping (KeyboardReport) -> Void,
             sendMouse: @escaping (MouseReport) -> Void,
+            movePointer: (@MainActor (CGFloat, CGFloat) -> Void)? = nil,
             onRelease: @escaping () -> Void
         ) {
             stop()
 
             self.sendKeyboard = sendKeyboard
             self.sendMouse = sendMouse
+            self.movePointer = movePointer
             self.onRelease = onRelease
             pressedKeys.removeAll()
             pressedMouseButtons = []
@@ -173,7 +179,12 @@
             case .flagsChanged:
                 sendKeyboardReport()
             case let .mouseMove(dx, dy):
-                sendMouse?(MouseReport(buttons: pressedMouseButtons, dX: dx, dY: dy))
+                // a coalesced move keeps the newest button state and loses no distance
+                if let movePointer {
+                    movePointer(CGFloat(dx), CGFloat(dy))
+                } else {
+                    sendMouse?(MouseReport(buttons: pressedMouseButtons, dX: dx, dY: dy))
+                }
             case let .mouseButton(button, isDown):
                 if isDown {
                     pressedMouseButtons.insert(button)
@@ -326,6 +337,7 @@
 
         private var sendKeyboard: ((KeyboardReport) -> Void)?
         private var sendMouse: ((MouseReport) -> Void)?
+        private var movePointer: (@MainActor (CGFloat, CGFloat) -> Void)?
         private var pressedKeys: Set<Keycode> = []
         private var pressedMouseButtons: MouseButtons = []
         private var modifiers: KeyboardModifiers = []
@@ -341,18 +353,23 @@
         }
 
         func start(_ hid: HIDInput) {
-            start(sendKeyboard: hid.sendKeyboard, sendMouse: hid.sendMouse)
+            start(
+                sendKeyboard: hid.sendKeyboard, sendMouse: hid.sendMouse,
+                movePointer: { dx, dy in hid.move(dx: dx, dy: dy) }
+            )
         }
 
         func start(
             sendKeyboard: @escaping (KeyboardReport) -> Void,
-            sendMouse: @escaping (MouseReport) -> Void
+            sendMouse: @escaping (MouseReport) -> Void,
+            movePointer: (@MainActor (CGFloat, CGFloat) -> Void)? = nil
         ) {
             stop()
             guard hasInputDevice else { return }
 
             self.sendKeyboard = sendKeyboard
             self.sendMouse = sendMouse
+            self.movePointer = movePointer
             pressedKeys.removeAll()
             pressedMouseButtons = []
             modifiers = []
@@ -373,6 +390,7 @@
             modifiers = []
             sendKeyboard = nil
             sendMouse = nil
+            movePointer = nil
             isCapturing = false
         }
 
@@ -439,10 +457,18 @@
         }
 
         private func handleMove(dx: Float, dy: Float) {
-            let mx = HIDInput.clamp(CGFloat(dx) * Self.sensitivity)
-            let my = HIDInput.clamp(CGFloat(-dy) * Self.sensitivity) // GC y is up-positive but HID down-positive
+            // GC y is up-positive but HID down-positive
+            let mx = CGFloat(dx) * Self.sensitivity
+            let my = -CGFloat(dy) * Self.sensitivity
             guard mx != 0 || my != 0 else { return }
-            sendMouse?(MouseReport(buttons: pressedMouseButtons, dX: mx, dY: my))
+            if let movePointer {
+                movePointer(mx, my)
+            } else {
+                let cx = HIDInput.clamp(mx)
+                let cy = HIDInput.clamp(my)
+                guard cx != 0 || cy != 0 else { return }
+                sendMouse?(MouseReport(buttons: pressedMouseButtons, dX: cx, dY: cy))
+            }
         }
 
         private func handleButton(_ button: MouseButtons, _ pressed: Bool) {
