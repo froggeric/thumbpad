@@ -1,5 +1,10 @@
 import Foundation
 
+/// -128 is a reserved value in some host HID stacks, so deltas stop at 127
+public func saturatedInt8(_ value: Int) -> Int8 {
+    Int8(max(-127, min(127, value)))
+}
+
 /// holds input reports for a link that can push one report at a time.
 ///
 /// motion is merged into the tail of the queue so a congested link catches up with
@@ -31,10 +36,12 @@ public final class HIDReportQueue<Target: Hashable> {
         case motion(Motion, Target)
     }
 
-    /// beyond this the host has stopped draining, so keep the newest transitions
-    private static var controlLimit: Int { 512 }
+    /// a host that never drains stops growing here instead of costing memory
+    private static var storageLimit: Int { 512 }
 
     public private(set) var droppedReports = 0
+    /// called with the running count when a report is discarded
+    public var onDrop: ((Int) -> Void)?
 
     /// set once the transport knows which endpoint carries pointer motion
     public var pointerTarget: Target?
@@ -60,11 +67,7 @@ public final class HIDReportQueue<Target: Hashable> {
     }
 
     public func report(_ payload: Data, target: Target) {
-        if count >= Self.controlLimit {
-            items.removeFirst()
-            readIndex = max(0, readIndex - 1)
-            droppedReports += 1
-        }
+        makeRoom()
         items.append(.report(payload, target))
     }
 
@@ -88,6 +91,7 @@ public final class HIDReportQueue<Target: Hashable> {
         // nothing moved and nothing changed, so there is no report to send
         if motion.isEmpty, motion.buttons == lastButtons { return }
 
+        makeRoom()
         items.append(.motion(motion, target))
         lastButtons = motion.buttons
     }
@@ -139,6 +143,27 @@ public final class HIDReportQueue<Target: Hashable> {
         items.removeAll()
         readIndex = 0
         lastButtons = 0
+    }
+
+    /// motion is the only thing worth discarding: a control report is a key or
+    /// button transition, and losing one leaves the host with a stuck key
+    private func makeRoom() {
+        guard count >= Self.storageLimit else { return }
+
+        if let index = items[readIndex...].firstIndex(where: isMotion) {
+            items.remove(at: index)
+            readIndex = max(0, readIndex - 1)
+        } else {
+            items.remove(at: readIndex)
+        }
+
+        droppedReports += 1
+        onDrop?(droppedReports)
+    }
+
+    private func isMotion(_ item: Item) -> Bool {
+        if case .motion = item { return true }
+        return false
     }
 
     private func compactIfDrained() {

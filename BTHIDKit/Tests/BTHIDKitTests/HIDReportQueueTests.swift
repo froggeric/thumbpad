@@ -43,8 +43,8 @@ private func makeQueue(pointerTarget: UInt8 = 1) -> HIDReportQueue<UInt8> {
 @Suite("HIDReportQueue")
 @MainActor
 struct HIDReportQueueTests {
-    @Test("slow motion keeps its sub-pixel residue until it adds up to a report")
-    func slowMotionAccumulates() {
+    @Test("motion that moves nothing and changes no button queues nothing")
+    func emptyMotionQueuesNothing() {
         let queue = makeQueue()
         let link = FakeLink()
 
@@ -53,6 +53,8 @@ struct HIDReportQueueTests {
             queue.drain { link.emit($0, $1) }
         }
         #expect(link.sent.isEmpty)
+
+        #expect(queue.isEmpty)
 
         queue.motion(HIDReportQueue.Motion(dx: 3, dy: 0), target: 1)
         queue.drain { link.emit($0, $1) }
@@ -91,24 +93,48 @@ struct HIDReportQueueTests {
         #expect(link.deltas().map(\.dx).reduce(0, +) == 210)
     }
 
-    @Test("key up and button up are never dropped while motion is")
-    func controlReportsSurvive() {
+    @Test("a stalled host at the storage limit drops motion and keeps every control report")
+    func overflowDropsMotionOnly() {
         let queue = makeQueue()
         let link = FakeLink()
         link.isReady = false
+        var drops: [Int] = []
+        queue.onDrop = { drops.append($0) }
 
-        queue.motion(HIDReportQueue.Motion(dx: 5, dy: 0), target: 1)
-        queue.report(Data([0, 0, 0, 0, 4, 0, 0, 0]), target: 2)
-        queue.motion(HIDReportQueue.Motion(dx: 5, dy: 0), target: 1)
-        queue.report(Data(repeating: 0, count: 8), target: 2)
+        // alternate the button bit so consecutive motion cannot merge, and send a
+        // control report every few entries to prove none of them is the victim
+        var controlSent = 0
+        for step in 0 ..< 700 {
+            if step % 20 == 0 {
+                queue.report(Data([UInt8(step % 256), 0, 0]), target: 2)
+                controlSent += 1
+            }
+            queue.motion(HIDReportQueue.Motion(dx: 1, buttons: step % 2 == 0 ? 1 : 0), target: 1)
+        }
+
+        #expect(queue.droppedReports > 0)
+        #expect(queue.count <= 512)
+        #expect(!drops.isEmpty)
 
         link.isReady = true
         queue.drain { link.emit($0, $1) }
 
-        let control = link.sent.filter { $0.target == 2 }
-        #expect(control.count == 2)
-        #expect(control.last?.payload == Data(repeating: 0, count: 8))
-        #expect(queue.droppedReports == 0)
+        #expect(link.sent.filter { $0.target == 2 }.count == controlSent)
+    }
+
+    @Test("a host that keeps stalling is storage bounded even without motion to spare")
+    func overflowFallbackIsBounded() {
+        let queue = makeQueue()
+        var drops = 0
+        queue.onDrop = { _ in drops += 1 }
+
+        for step in 0 ..< 900 {
+            queue.report(Data([UInt8(step % 256), 1, 1]), target: 2)
+        }
+
+        #expect(queue.count <= 512)
+        #expect(queue.droppedReports > 0)
+        #expect(drops == queue.droppedReports)
     }
 
     @Test("press, drag and release keep their order under backpressure")
@@ -133,7 +159,7 @@ struct HIDReportQueueTests {
         #expect(link.deltas().map(\.dx).reduce(0, +) == 8)
     }
 
-    @Test("one write in flight keeps the queue for the completion handler")
+    @Test("the drain budget stops at maxCount and leaves the rest queued")
     func drainBudget() {
         let queue = makeQueue()
         let link = FakeLink()

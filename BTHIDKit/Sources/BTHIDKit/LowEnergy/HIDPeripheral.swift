@@ -60,9 +60,9 @@ public final class HIDPeripheral: NSObject, ObservableObject {
         pending = HIDReportQueue(pointerTarget: nil) { motion in
             Data([
                 motion.buttons,
-                UInt8(bitPattern: Int8(clamping: motion.dx)),
-                UInt8(bitPattern: Int8(clamping: motion.dy)),
-                UInt8(bitPattern: Int8(clamping: motion.wheel))
+                UInt8(bitPattern: saturatedInt8(motion.dx)),
+                UInt8(bitPattern: saturatedInt8(motion.dy)),
+                UInt8(bitPattern: saturatedInt8(motion.wheel))
             ])
         }
         advertisedName = UserDefaults.standard.string(forKey: HIDSettings.advertisedNameKey) ?? profile.identity.name
@@ -87,10 +87,22 @@ public final class HIDPeripheral: NSObject, ObservableObject {
         }
     }
 
+    /// reports the queue is still holding, so a stalled host shows up as a
+    /// backlog that never drains
+    public var queuedReports: Int {
+        pending.count
+    }
+
+    /// reports the queue discarded because the host stopped accepting them
+    public var droppedReports: Int {
+        pending.droppedReports
+    }
+
     public func stop() {
         isHIDServiceAllowed = false
         pManager?.stopAdvertising()
         isAdvertising = false
+        pending.clear()
     }
 
     public func promptPowerAlert() {
@@ -564,7 +576,12 @@ extension HIDPeripheral: @preconcurrency CBPeripheralManagerDelegate {
             subscribedCentrals[central.identifier] = chars
         }
         recipientsCache = nil
-        if subscribedCentrals.isEmpty { profile.disconnect() }
+        if subscribedCentrals.isEmpty {
+            // nothing is listening any more, so a report queued for the old host
+            // must not reach the next one
+            pending.clear()
+            profile.disconnect()
+        }
     }
 
     public func peripheralManagerIsReady(toUpdateSubscribers peripheral: CBPeripheralManager) {
