@@ -34,6 +34,9 @@ enum AppSettings {
 
     static let repoURL = URL(string: "https://github.com/froggeric/thumbpad")!
     static let instructionsURL = URL(string: "https://github.com/froggeric/thumbpad/blob/main/README.md")!
+    static let upstreamURL = URL(string: "https://github.com/jqssun/darwin-bt-remote")!
+    static let materialSymbolsURL = URL(string: "https://github.com/google/material-design-icons")!
+    static let bluetoothNumbersURL = URL(string: "https://github.com/NordicSemiconductor/bluetooth-numbers-database")!
 
     static let defaultPointerSensitivity = 5.0
     static let pointerSensitivityRange = 0.5 ... 10.0

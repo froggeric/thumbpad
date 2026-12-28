@@ -116,6 +116,13 @@ struct SettingsView: View {
                 Toggle(L10n.Settings.forceServiceChanged, isOn: $forceServiceChanged)
                     .onChange(of: forceServiceChanged) { if $0 { lowEnergy.scheduleServiceChanged() } }
             }
+            Section {
+                NavigationLink {
+                    CreditsView()
+                } label: {
+                    Label(L10n.Credits.title, image: Icon.copyright.image)
+                }
+            }
             Section(header: Text(L10n.Settings.advanced)) {
                 Toggle(L10n.Settings.developerMode, isOn: $developerMode)
                 Link(destination: AppSettings.repoURL) {
