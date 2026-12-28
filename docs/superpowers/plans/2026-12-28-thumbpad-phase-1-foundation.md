@@ -1,5 +1,7 @@
 # ThumbPad phase 1: foundation (implementation plan)
 
+**Status:** executed on 2026-12-28, Tasks 0 to 12, merged into `main` at `70da4b4`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers-extended-cc:subagent-driven-development (recommended) or superpowers-extended-cc:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Turn the fork into the ThumbPad repository: adopt the base code, publish it as a standalone repository, rename what users, hosts and the store see, add the icon system and the credits screen, raise iOS to 17, and get a build onto an iPhone and into TestFlight.

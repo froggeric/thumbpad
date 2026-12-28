@@ -1,6 +1,6 @@
 # ThumbPad: roadmap and decisions
 
-Date: 2026-12-28. Status: reviewed by the user on 2026-12-28, with no change requested. Phase 1 is implemented by `docs/superpowers/plans/2026-12-28-thumbpad-phase-1-foundation.md`.
+Date: 2026-12-28. Status: reviewed by the user on 2026-12-28, with no change requested. Phase 1, planned in `docs/superpowers/plans/2026-12-28-thumbpad-phase-1-foundation.md`, was implemented on 2026-12-28 and merged into `main` at `70da4b4`.
 
 ## Purpose
 

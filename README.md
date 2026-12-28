@@ -9,7 +9,7 @@ ThumbPad is built on [BT Remote](https://github.com/jqssun/darwin-bt-remote) by 
 
 ## Status
 
-In development. Builds are shared through TestFlight; there is no store listing yet.
+In development. Phase 1 (the rename, the icon system and the credits screen) is merged into `main` and not released. Builds are shared through TestFlight; there is no store listing yet.
 
 ## Compatibility
 
@@ -30,9 +30,9 @@ Both emit the same report descriptors, for the mouse (relative, with a scroll wh
 ## Development
 
 - Requirements: Xcode, and `brew install xcodegen swiftformat swiftlint`
-- `scripts/check.sh` runs the linters and every test suite: the package suite, and the app suite on an iOS simulator and on macOS
+- `scripts/check.sh` runs the linters and every test suite: the package suite, and the app suite on an iOS simulator and on macOS. It refuses Apple symbol names in `BTRemote/` and `Shared/`, and it stops at the first failing suite
 - `build.sh` makes release builds
-- `python3 scripts/fetch_icons.py` downloads the Material Symbols icons named in `BTRemote/Icon.swift`
+- `python3 scripts/fetch_icons.py` downloads the Material Symbols icons named in `BTRemote/Icon.swift`, with the licence texts in `BTRemote/Licences`
 - `ci_scripts/ci_post_clone.sh` generates `BTRemote.xcodeproj`, which is not committed
 
 The Bluetooth stack was written by working around a list of undocumented platform behaviours. Changing the GATT layout or the SDP record is likely to break pairing or bonding, on some hosts only. The constraints, as the upstream project states them:
@@ -51,6 +51,11 @@ The Bluetooth stack was written by working around a list of undocumented platfor
 - `bluetoothd` looks up the peer's SDP HID record on every inbound attempt; Windows hosts expose none, so the daemon resets the connection
 - `bluetoothd` withdraws competing outbound L2CAP channels, which Windows shows as the outbound open failing with "No Resources Available"
 - `bluetoothd` cannot be put into the device role by any SDP attribute or IOBluetooth flag, so in HIDP mode it only reaches stacks that accept device-initiated connections: Android
+
+## Changelog
+
+[CHANGELOG.md](CHANGELOG.md) lists the changes since the base fork and separates ThumbPad's own work from what that fork already carried.
+The tagged versions before that point are upstream's.
 
 ## Licence
 
