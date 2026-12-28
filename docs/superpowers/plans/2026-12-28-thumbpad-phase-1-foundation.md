@@ -407,7 +407,7 @@ struct LicenceTextTests {
 - [ ] **Step 2: Run, and see it fail**
 
 Run: `scripts/check.sh`
-Expected: the `iOS:` and `macOS:` lines end with `cannot find 'Icon' in scope`.
+Expected: the script stops at its first failing suite, so the `iOS:` lines end with `cannot find 'Icon' in scope`; there is no `macOS:` line yet.
 
 - [ ] **Step 3: Create `BTRemote/Icon.swift`**
 
@@ -936,7 +936,7 @@ struct IdentityTests {
 - [ ] **Step 2: Run, and see it fail**
 
 Run: `scripts/check.sh`
-Expected: the `iOS:` and `macOS:` lines report `Identity` tests failing, among them `bundleIdentifier`.
+Expected: the script stops at its first failing suite, so the `iOS:` lines report `Identity` tests failing, among them `bundleIdentifier`; there is no `macOS:` line yet.
 
 - [ ] **Step 3: Create the rename script at `/tmp/thumbpad-rename-identity.py`**
 
@@ -1128,7 +1128,7 @@ struct CreditsTests {
 - [ ] **Step 2: Run, and see it fail**
 
 Run: `scripts/check.sh`
-Expected: the app-suite lines end with `cannot find 'CreditsView' in scope`.
+Expected: the script stops at its first failing suite, so the `iOS:` lines end with `cannot find 'CreditsView' in scope`; there is no `macOS:` line yet.
 
 - [ ] **Step 3: Add the strings**
 
