@@ -12,15 +12,15 @@
 
 ## Global Constraints
 
-- **Checkout rule.** Tasks 1 and 2 run in the primary checkout (`/Volumes/ssd/github/darwin-bt-remote`) on `main`, before any worktree exists. Tasks 3–12 run on the branch `phase-1-foundation`.
+- **Checkout rule.** Tasks 1 and 2 run in the primary checkout (`/Volumes/ssd/github/darwin-bt-remote`) on `main`, before any worktree exists. Tasks 3–12 run on the branch `phase-1-foundation`; Task 12 merges it into `main` at its first step.
 - **Names that stay.** Swift types, targets, scheme, project name and folders keep their names: `BTRemote`, `BTRemoteTests`, `Watch4PadWatch`, `Watch4Pad.app`.
 - **Deployment targets.** iOS 17. macOS 13 and watchOS 10 are unchanged.
-- **Icons.** Every icon is a case of `Icon` in `BTRemote/Icon.swift`, drawn through `Icon.image`: a Material Symbols Rounded SVG, 20 px, from commit `10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7`. After Task 6 no `systemName:` or `systemImage:` remains in `BTRemote/` or `Shared/`. The Watch targets keep SF Symbols.
+- **Icons.** Every icon is a case of `Icon` in `BTRemote/Icon.swift`, drawn through `Icon.image`: a Material Symbols Rounded SVG, 20 px, from commit `10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7`. After Task 6 no `systemName:` or `systemImage:` remains in `BTRemote/` or `Shared/`. The Watch targets keep SF Symbols. A label takes `image: Icon.x.image`, through the `Label` initializer that `Icon.swift` adds.
 - **Accessibility.** The icon migration changes no accessibility label and no target size.
 - **Localisation.** Every new string gets `en` and `zh-Hans` in `BTRemote/Localizable.xcstrings`.
 - **Verification.** `scripts/check.sh` (Task 3) prints one line per suite. The app suite has 13 tests in 3 suites after Tasks 3 and 4, 70 in 5 suites after Tasks 5 and 6, 73 in 6 suites after Task 7, and 75 in 7 suites after Tasks 8 to 12. The package suite stays at 21.
 - **Values from Task 2.** Repository name, visibility, bundle identifier and Team ID are asked once, in Task 2. This plan writes the proposed values (`froggeric/thumbpad`, `com.guigand.thumbpad`); if an answer differs, use the answer everywhere the proposed value appears.
-- **Pushing.** Task 2 pushes `main`, after the user's answers. Task 10 pushes the branch, because the privacy page can only be published from GitHub. No other task pushes. Merging and pushing the branch is the last step of the execution skill.
+- **Pushing.** Task 2 pushes `main`, after the user's answers. Task 10 pushes the branch, so the Pages workflow file is on GitHub; GitHub offers a workflow for dispatch only once its file is on the default branch, so the privacy page is first deployed when the branch is merged into `main`. Task 12 merges the branch into `main`, pushes it and checks the page, so the execution skill's final merge finds `main` level with the branch. No other task pushes.
 - **Commits.** One commit per task that changes files, with the message given in the task. `git add` names files; never `git add -A`.
 - **Formatting.** If `swiftformat --lint` names a file, run `swiftformat .` and go on. A formatting complaint is never a design decision.
 
@@ -376,15 +376,13 @@ struct IconTests {
                 let context = CGContext(
                     data: nil, width: 20, height: 20, bitsPerComponent: 8, bytesPerRow: 80,
                     space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-                ),
-                let bytes = context.data?.assumingMemoryBound(to: UInt8.self)
+                )
             else { return 0 }
-            image.draw(in: CGRect(x: 0, y: 0, width: 20, height: 20), with: context)
-            var painted = 0
-            for pixel in 0 ..< 400 where bytes[pixel * 4 + 3] > 0 {
-                painted += 1
-            }
-            return painted
+            UIGraphicsPushContext(context)
+            image.draw(in: CGRect(x: 0, y: 0, width: 20, height: 20))
+            UIGraphicsPopContext()
+            let bytes = context.data?.assumingMemoryBound(to: UInt8.self)
+            return (0 ..< 400).filter { (bytes?[$0 * 4 + 3] ?? 0) > 0 }.count
         }
     #endif
 }
@@ -396,7 +394,7 @@ struct LicenceTextTests {
         let files = [
             ("ThumbPad-AGPL-3.0", "GNU AFFERO GENERAL PUBLIC LICENSE"),
             ("Material-Symbols-Apache-2.0", "Apache License"),
-            ("Nordic-Bluetooth-Numbers-BSD-3-Clause", "Nordic Semiconductor"),
+            ("Nordic-Bluetooth-Numbers-BSD-3-Clause", "Nordic Semiconductor")
         ]
         for (name, phrase) in files {
             let url = try #require(Bundle.main.url(forResource: name, withExtension: "txt"))
@@ -413,7 +411,7 @@ Expected: the `iOS:` and `macOS:` lines end with `cannot find 'Icon' in scope`.
 
 - [ ] **Step 3: Create `BTRemote/Icon.swift`**
 
-The case name is the Material name in camel case, with an explicit value where the two differ.
+The case name is the Material name in camel case, with an explicit value where the two differ. SwiftUI has no `Label(_:image:)` that takes an `Image` value, so the file ends with the initializer the call sites use: `Label(title, image: Icon.x.image)`.
 
 ```swift
 import SwiftUI
@@ -483,6 +481,13 @@ enum Icon: String, CaseIterable {
     /// The icon at its natural size.
     var image: Image {
         Image(rawValue)
+    }
+}
+
+extension Label where Title == Text, Icon == Image {
+    /// SwiftUI's `Label(_:image:)` takes an image name. This one takes an icon's image.
+    init(_ titleKey: LocalizedStringKey, image: Image) {
+        self.init { Text(titleKey) } icon: { image }
     }
 }
 ```
@@ -563,9 +568,9 @@ def main():
     written = 0
     for name in names:
         svg = f"{MATERIAL}/symbols/web/{name}/materialsymbolsrounded/{name}_{PIXELS}px.svg"
-        imageset = ASSETS / f"{name}.imageset"
-        written += write(imageset / f"{name}.svg", fetch(svg))
-        written += write(imageset / "Contents.json", imageset(name).encode())
+        folder = ASSETS / f"{name}.imageset"
+        written += write(folder / f"{name}.svg", fetch(svg))
+        written += write(folder / "Contents.json", imageset(name).encode())
     for filename, url in LICENCE_FILES.items():
         written += write(LICENCES / filename, fetch(url))
     written += write(LICENCES / "ThumbPad-AGPL-3.0.txt", (ROOT / "LICENSE").read_bytes())
@@ -580,27 +585,32 @@ if __name__ == "__main__":
 
 ```bash
 python3 scripts/fetch_icons.py
-git status --short | grep -c 'imageset$'
+git status --short | grep -c 'imageset/'
 ```
 
-Expected: `56 icons and 3 licence texts checked, 115 files written` (two files per icon, plus three), then `56`. Run the script a second time: it reports `0 files written`.
+Expected: `56 icons and 3 licence texts checked, 115 files written` (two files per icon, plus three), then `56` (git lists an untracked directory with a trailing slash, so the pattern counts the directories). Run the script a second time: it reports `0 files written`.
 
-- [ ] **Step 6: Run the tests and see them pass**
+- [ ] **Step 6: Format**
+
+Run: `swiftformat .` (format in place). Task 5's Swift files come from the plan's code blocks, so they are formatted before `scripts/check.sh` runs its linters.
+Expected: `SwiftFormat completed`, with no error line.
+
+- [ ] **Step 7: Run the tests and see them pass**
 
 Run: `scripts/check.sh`
 Expected: the three lines of the Verify command.
 
-- [ ] **Step 7: Check that every imageset belongs to a case**
+- [ ] **Step 8: Check that every imageset belongs to a case**
 
 ```bash
 comm -3 \
   <(ls -d BTRemote/Assets.xcassets/*.imageset | xargs -n1 basename | sed 's/\.imageset$//' | grep -vx AppIcon | sort) \
-  <(grep -oE 'case [a-z][A-Za-z0-9]*( = "[a-z0-9_]+")?' BTRemote/Icon.swift | sed -E 's/^case [A-Za-z0-9]+ = "([^"]+)"$/\1/; s/^case //' | sort)
+  <(grep -oE '^[[:space:]]*case [a-z][A-Za-z0-9]*( = "[a-z0-9_]+")?' BTRemote/Icon.swift | sed -E 's/^[[:space:]]*case [A-Za-z0-9]+ = "([^"]+)"$/\1/; s/^[[:space:]]*case //' | sort)
 ```
 
-Expected: no output.
+Expected: no output. The extraction is anchored to lines that begin a case, so the enum's doc comment ("Each case is…") is not read as one.
 
-- [ ] **Step 8: Commit**
+- [ ] **Step 9: Commit**
 
 ```bash
 git add BTRemote/Icon.swift BTRemote/Assets.xcassets BTRemote/Licences scripts/fetch_icons.py BTRemoteTests/IconTests.swift
@@ -611,7 +621,7 @@ git commit -m "feat: draw every icon from one Material Symbols enum"
 
 ### Task 6: Migrate the call sites
 
-**Goal:** The app draws its 40 Apple symbols through `Icon`, with no label and no target size changed.
+**Goal:** The app draws its Apple symbols through `Icon`, with no label and no target size changed.
 
 **Files:**
 - Modify: `BTRemote/ContentView.swift`, `BTRemote/DeviceListView.swift`, `BTRemote/DeviceRow.swift`, `BTRemote/DPadView.swift`, `BTRemote/GuideView.swift`, `BTRemote/KeyboardView.swift`, `BTRemote/RemoteTabView.swift`, `BTRemote/RemoteView.swift`, `BTRemote/SettingsView.swift`, `BTRemote/SetupView.swift`, `BTRemote/TrackpadPanel.swift`
@@ -633,7 +643,7 @@ Keep the output. The script compares against the same count taken before it edit
 
 - [ ] **Step 2: Create the migration script at `/tmp/thumbpad-migrate-icons.py`**
 
-It applies exact edits first, then patterns, and writes nothing unless every check passes.
+It applies exact edits first, then patterns, and writes nothing unless every check passes. In a pattern, the last group is the Apple symbol and `\g<1>` in the replacement keeps what was captured before it, so `.init(.rewind, "backward.fill"` becomes `.init(.rewind, Icon.fastRewind`.`
 
 ```python
 #!/usr/bin/env python3
@@ -685,7 +695,7 @@ SYMBOLS = {
     "TrackpadPanel.swift": {"arrow.up": "arrowUpward", "arrow.down": "arrowDownward"},
 }
 
-# (pattern, replacement with {} for the case, files it applies to or None for all)
+# (pattern, replacement with {} for the case and \g<1> for the text before the symbol, files it applies to or None for all)
 PATTERNS = [
     (r'Image\(systemName: "([\w.]+)"\)', "Icon.{}.image", None),
     (r'systemImage: "([\w.]+)"\)', "image: Icon.{}.image)", None),
@@ -719,22 +729,20 @@ EDITS = {
          "        .accessibilityLabel(label)\n"
          "    }\n",
          "    private func accessoryKey(_ icon: Icon, _ label: LocalizedStringKey, _ tap: @escaping () -> Void) -> some View {\n"
-         "        Button {\n"
-         "            Haptics.tap()\n"
-         "            tap()\n"
-         "        } label: {\n"
-         "            icon.image.foregroundStyle(Color.primary)\n"
-         "        }\n"
-         "        .accessibilityLabel(label)\n"
+         "        key(label, tap) { icon.image.foregroundStyle(Color.primary) }\n"
          "    }\n"
          "\n"
-         "    // Escape has no Material glyph, so it keeps a text label\n"
+         "    /// Escape has no Material glyph, so it keeps a text label.\n"
          "    private func textKey(_ label: LocalizedStringKey, _ tap: @escaping () -> Void) -> some View {\n"
+         "        key(label, tap) { Text(label).font(.body) }\n"
+         "    }\n"
+         "\n"
+         "    private func key(_ label: LocalizedStringKey, _ tap: @escaping () -> Void, @ViewBuilder view: () -> some View) -> some View {\n"
          "        Button {\n"
          "            Haptics.tap()\n"
          "            tap()\n"
          "        } label: {\n"
-         "            Text(label).font(.body)\n"
+         "            view()\n"
          "        }\n"
          "        .accessibilityLabel(label)\n"
          "    }\n", 1),
@@ -802,11 +810,11 @@ def main():
                 continue
 
             def replace(match):
-                symbol = match.group(match.last_index)
+                symbol = match.group(match.lastindex)
                 case = SYMBOLS.get(path.name, {}).get(symbol)
                 if case is None:
                     sys.exit(f"{path.name}: no Icon for {symbol!r}")
-                return replacement.format(case)
+                return match.expand(replacement.format(case))
 
             text = re.sub(pattern, replace, text)
         if re.search(r"systemName|systemImage", text):
@@ -818,6 +826,10 @@ def main():
     for path, text in edited.items():
         path.write_text(text, encoding="utf-8")
     print(f"{len(edited)} files rewritten, no Apple symbol left, no label lost")
+
+
+if __name__ == "__main__":
+    main()
 ```
 
 - [ ] **Step 3: Run the migration script**
@@ -867,8 +879,9 @@ git commit -m "refactor: draw the existing icons through Icon"
 `BTRemoteTests/TestSupport.swift`:
 
 ```swift
-import Foundation
 @testable import BTRemote
+import Foundation
+import Testing
 
 /// The app's strings for one language, whatever language the test host runs in.
 func appBundle(for language: String) throws -> Bundle {
@@ -900,7 +913,8 @@ struct IdentityTests {
             let bundle = try appBundle(for: language)
             #expect(bundle.localizedString(forKey: "bluetooth.advertised_name", value: nil, table: nil) == "ThumbPad")
             #expect(bundle.localizedString(forKey: "CFBundleDisplayName", value: nil, table: "InfoPlist") == "ThumbPad")
-            #expect(bundle.localizedString(forKey: "NSBluetoothAlwaysUsageDescription", value: nil, table: "InfoPlist").hasPrefix("ThumbPad"))
+            let usage = bundle.localizedString(forKey: "NSBluetoothAlwaysUsageDescription", value: nil, table: "InfoPlist")
+            #expect(usage.hasPrefix("ThumbPad"))
         }
         let identity = Combo().identity
         #expect(identity.manufacturer == "ThumbPad")
@@ -1025,7 +1039,12 @@ if __name__ == "__main__":
     main()
 ```
 
-- [ ] **Step 4: Run the rename script, with the Team ID from Task 2**
+- [ ] **Step 4: Format**
+
+Run: `swiftformat .` (format in place). Task 7's Swift files come from the plan's code blocks, so they are formatted before `scripts/check.sh` runs its linters.
+Expected: `SwiftFormat completed`, with no error line.
+
+- [ ] **Step 5: Run the rename script, with the Team ID from Task 2**
 
 ```bash
 python3 /tmp/thumbpad-rename-identity.py ABCDE12345
@@ -1034,7 +1053,7 @@ scripts/check.sh
 
 Expected: no output from the script, then the three lines of the Verify command.
 
-- [ ] **Step 5: Look for old names in code and plists**
+- [ ] **Step 6: Look for old names in code and plists**
 
 ```bash
 git grep -nE 'jqssun|Bluetooth Remote|BTRemote-|Watch4Pad' -- project.yml BTRemote WatchApp WatchComplication Shared ':!*.xcstrings' | cut -c1-120
@@ -1042,7 +1061,7 @@ git grep -nE 'jqssun|Bluetooth Remote|BTRemote-|Watch4Pad' -- project.yml BTRemo
 
 Expected: only lines that name the Watch target, its build product, and the `Watch4PadComplication` type or its widget kind.
 
-- [ ] **Step 6: Commit**
+- [ ] **Step 7: Commit**
 
 ```bash
 git add project.yml BTRemote/Info.plist BTRemote/InfoPlist.xcstrings BTRemote/Localizable.xcstrings BTRemote/Combo.swift \
@@ -1086,7 +1105,7 @@ struct CreditsTests {
         let keys = [
             "settings.credits", "credits.version", "credits.app_licence", "credits.upstream",
             "credits.icons", "credits.bluetooth_names", "credits.read_licence", "credits.licence_title",
-            "credits.missing",
+            "credits.missing"
         ]
         for language in ["en", "zh-Hans"] {
             let bundle = try appBundle(for: language)
@@ -1305,12 +1324,17 @@ In `BTRemote/SettingsView.swift`, insert this block before the line `           
             }
 ```
 
-- [ ] **Step 5: Check**
+- [ ] **Step 5: Format**
+
+Run: `swiftformat .` (format in place). Task 8's Swift files come from the plan's code blocks, so they are formatted before `scripts/check.sh` runs its linters.
+Expected: `SwiftFormat completed`, with no error line.
+
+- [ ] **Step 6: Check**
 
 Run: `python3 /tmp/thumbpad-credits-strings.py` then `scripts/check.sh`
 Expected: `9 strings added`, then the three lines of the Verify command.
 
-- [ ] **Step 6: Commit**
+- [ ] **Step 7: Commit**
 
 ```bash
 git add BTRemote/CreditsView.swift BTRemote/L10nCredits.swift BTRemote/SettingsView.swift BTRemote/AppSettings.swift \
@@ -1326,15 +1350,15 @@ git commit -m "feat: add the credits screen with the bundled licence texts"
 
 **Files:**
 - Rewrite: `README.md`
-- Rewrite: `fastlane/metadata/ios/en-US/name.txt`, `subtitle.txt`, `keywords.txt`, `description.txt`
-- Create: `fastlane/metadata/ios/en-US/privacy_url.txt`, `support_url.txt`
+- Rewrite: `fastlane/metadata/ios/en-US/name.txt`, `keywords.txt`, `description.txt`
+- Create: `fastlane/metadata/ios/en-US/subtitle.txt`, `privacy_url.txt`, `support_url.txt`
 - Rewrite: `fastlane/metadata/macos/en-US/name.txt`, `keywords.txt`, `description.txt`
 - Create: `fastlane/metadata/macos/en-US/privacy_url.txt`, `support_url.txt`
 - Modify: `.github/CODEOWNERS:1`, `.github/SECURITY.md:5`, `.github/SECURITY.md:16`, `.github/SECURITY.md:18`, `.github/ISSUE_TEMPLATE/report.yml:8`
 
 **Acceptance Criteria:**
 - [ ] No file outside the allowlist names the upstream identity, and the allowlisted lines attribute the upstream project.
-- [ ] The store name is 28 characters and the keywords line is 77 characters.
+- [ ] The store name is 28 characters and the keywords line is 77 characters, not counting the final newline, as the store counts.
 - [ ] `scripts/check.sh` passes with 75 app tests.
 
 **Verify:** `git grep -nE 'jqssun|darwin-bt-remote|BT Remote' -- ':!docs' ':!fastlane/screenshots' ':!*.xcstrings' | cut -c1-110` → lines from `README.md` and `BTRemote/AppSettings.swift` only, each attributing the upstream project
@@ -1409,10 +1433,12 @@ ThumbPad is distributed under the [AGPL-3.0-only](LICENSE), the licence of its u
 Icons are [Material Symbols](https://github.com/google/material-design-icons) by Google, under the Apache License 2.0. Bluetooth and company names come from the [Bluetooth Numbers Database](https://github.com/NordicSemiconductor/bluetooth-numbers-database) by Nordic Semiconductor, under the BSD 3-Clause licence. Both licence texts are in `BTRemote/Licences`.
 ````
 
-- [ ] **Step 2: Rewrite the store metadata**
+- [ ] **Step 2: Rewrite the store metadata and create the iOS subtitle**
+
+Every metadata file, the created ones included, ends with exactly one newline. The lengths in the Acceptance Criteria and in Step 4 exclude that newline, as the store counts.
 
 `fastlane/metadata/ios/en-US/name.txt`: `ThumbPad: Bluetooth Trackpad`
-`fastlane/metadata/ios/en-US/subtitle.txt`: `Wireless Mouse & Keyboard`
+`fastlane/metadata/ios/en-US/subtitle.txt` (new file): `Wireless Mouse & Keyboard`
 `fastlane/metadata/ios/en-US/keywords.txt`: `remote,touchpad,pointer,media,presenter,clicker,hid,pc,mac,tv,mousepad,slides`
 `fastlane/metadata/ios/en-US/privacy_url.txt`: `https://froggeric.github.io/thumbpad/privacy/`
 `fastlane/metadata/ios/en-US/support_url.txt`: `https://github.com/froggeric/thumbpad/issues`
@@ -1451,7 +1477,7 @@ ThumbPad is free, with no ads and no in-app purchases. Its source code is publis
 wc -c fastlane/metadata/ios/en-US/name.txt fastlane/metadata/ios/en-US/keywords.txt
 ```
 
-Expected: `29` for the name (28 characters and a newline) and `78` for the keywords (77 and a newline).
+Expected: `29` for the name and `78` for the keywords, each the character count plus the one newline; the store counts 28 and 77.
 
 - [ ] **Step 5: Check and commit**
 
@@ -1466,17 +1492,17 @@ git commit -m "docs: describe ThumbPad in the README, store metadata and communi
 
 ### Task 10: Privacy policy page
 
-**Goal:** The privacy policy App Store Connect requires is published on GitHub Pages, from the repository.
+**Goal:** The privacy policy App Store Connect requires is in the repository, with the GitHub Pages workflow that publishes it. The page is deployed when the branch is merged into `main`, and Task 12 checks its address.
 
 **Files:**
 - Create: `www/privacy/index.html`
 - Create: `.github/workflows/pages.yml`
 
 **Acceptance Criteria:**
-- [ ] `https://froggeric.github.io/thumbpad/privacy/` answers HTTP 200.
+- [ ] Pages is enabled for the repository, with the workflow build type, and the branch, with the workflow file, is pushed. The page is first deployed when the branch is merged into `main`; Task 12 checks that its address answers HTTP 200.
 - [ ] The policy states that the app collects no data, and the repository has no code that uses the network.
 
-**Verify:** `curl -s -o /dev/null -w '%{http_code}\n' https://froggeric.github.io/thumbpad/privacy/` → `200`
+**Verify:** `gh api repos/froggeric/thumbpad/pages --jq '.build_type'; git ls-remote --heads origin phase-1-foundation` → `workflow`, then one line ending in `refs/heads/phase-1-foundation`
 
 **Steps:**
 
@@ -1575,20 +1601,17 @@ gh api -X POST repos/froggeric/thumbpad/pages -f build_type=workflow
 
 Expected: a JSON reply that contains `"build_type": "workflow"`. If it answers that Pages needs a paid plan (a private repository on a free plan), stop and ask: either upgrade the plan, or move `www/` to a separate public repository and adjust the two `privacy_url.txt` files to its address.
 
-- [ ] **Step 4: Commit, run the workflow on the branch and check the address**
+- [ ] **Step 4: Commit and push the branch**
 
 ```bash
 git add www .github/workflows/pages.yml
 git commit -m "docs: add the privacy policy and publish it with GitHub Pages"
 git push -u origin phase-1-foundation
-gh workflow run pages.yml --ref phase-1-foundation
-sleep 15
-gh run watch --exit-status "$(gh run list --workflow pages.yml --limit 1 --json databaseId --jq '.[0].databaseId')"
 ```
 
-The branch is pushed here because the privacy page can only be published from GitHub, and Task 11 needs the address to be live.
+GitHub offers a workflow for dispatch only once its file is on the default branch, so `pages.yml` cannot run from this branch and nothing is deployed yet: the first deployment runs when the branch is merged into `main`, which Task 12 does and checks. The branch is pushed here so that the workflow file is on GitHub before that merge, and so that Task 11 can name the address that will be live.
 
-Expected: the run succeeds, then the Verify command answers `200`.
+Expected: the push creates `phase-1-foundation` on `origin`, and the Verify command answers `workflow` and one branch line.
 
 - [ ] **Step 5: Check the policy against the code**
 
@@ -1658,6 +1681,7 @@ Ask the user for the build number TestFlight shows. Expected: `4`, the same numb
 
 **Acceptance Criteria:**
 - [ ] `scripts/check.sh` prints its four lines: lint, 21, 75, 75.
+- [ ] The branch is merged into `main` and pushed, and the Pages workflow has run on `main`: triggered by the merge, or dispatched once by hand when the merge did not trigger it.
 - [ ] `https://froggeric.github.io/thumbpad/privacy/` answers 200.
 - [ ] No old identity outside the attribution lines.
 - [ ] `git status --short` prints nothing.
@@ -1667,9 +1691,35 @@ Ask the user for the build number TestFlight shows. Expected: `4`, the same numb
 
 **Steps:**
 
-- [ ] **Step 1: Run the Verify command.**
+- [ ] **Step 1: Merge the branch into `main` and push it**
 
-- [ ] **Step 2: Check for old names.**
+```bash
+git checkout main
+git merge phase-1-foundation
+git push origin main
+```
+
+Expected: a fast-forward of `main` to the branch head, then a push of `main`. This is the merge the execution skill would otherwise do at the end; if Tasks 3–11 ran in a worktree, run the three commands in the primary checkout, where `main` is checked out. The push adds `www/` and `.github/workflows/pages.yml` to `main`, which triggers the Pages workflow.
+
+- [ ] **Step 2: Wait for the first deployment**
+
+```bash
+sleep 30
+gh run list --workflow pages.yml --limit 1
+```
+
+Expected: one run of "Publish the privacy policy" on `main`. If it prints no run, the merge did not trigger it: run `gh workflow run pages.yml --ref main` once (the file is on the default branch now), then:
+
+```bash
+gh run watch --exit-status "$(gh run list --workflow pages.yml --limit 1 --json databaseId --jq '.[0].databaseId')"
+curl -s -o /dev/null -w '%{http_code}\n' https://froggeric.github.io/thumbpad/privacy/
+```
+
+Expected: the run succeeds, then `200`. The site is published a minute after the run ends: if `curl` answers `404`, wait and run it again.
+
+- [ ] **Step 3: Run the Verify command.**
+
+- [ ] **Step 4: Check for old names.**
 
 ```bash
 git grep -nE 'jqssun|darwin-bt-remote|BT Remote' -- ':!docs' ':!fastlane/screenshots' ':!*.xcstrings' | cut -c1-110
@@ -1677,8 +1727,8 @@ git grep -nE 'jqssun|darwin-bt-remote|BT Remote' -- ':!docs' ':!fastlane/screens
 
 Expected: only the attribution lines in `README.md` and `BTRemote/AppSettings.swift`.
 
-- [ ] **Step 3: List the exit criterion.**
+- [ ] **Step 5: List the exit criterion.**
 
 Report, each with its evidence: repository created and pushed; name, icons and credits in place; build on a device; build in TestFlight.
 
-After this task the execution skill merges and pushes the branch. Once `main` is pushed, the macOS workflow runs if the repository is public or the workflow was re-enabled; check with `gh run list --limit 3`. If it fails at `xcode-select -s /Applications/Xcode_26.3.app`, the runner image no longer has that Xcode: delete that line in both workflows so the runner's default Xcode is used.
+Once `main` is pushed, the macOS workflow (`build-macos-unsigned.yml`) runs if the repository is public or the workflow was re-enabled; check with `gh run list --workflow build-macos-unsigned.yml --limit 3`. `build.yml` runs when a tag is pushed; if one of its runs fails at `xcode-select -s /Applications/Xcode_26.3.app`, the runner image no longer has that Xcode: delete that line in `.github/workflows/build.yml`, the only workflow that has it, so the runner's default Xcode is used.
