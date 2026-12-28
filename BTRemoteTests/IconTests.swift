@@ -9,7 +9,7 @@ import Testing
 
 @Suite("Icon")
 struct IconTests {
-    @Test("every icon has an asset that keeps its vector data, takes the tint and paints something", arguments: Icon.allCases)
+    @Test("every icon has an asset that takes the tint and paints something", arguments: Icon.allCases)
     func asset(icon: Icon) throws {
         #if canImport(UIKit)
             let image = try #require(UIImage(named: icon.rawValue))

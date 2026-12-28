@@ -372,7 +372,7 @@ import Testing
 
 @Suite("Icon")
 struct IconTests {
-    @Test("every icon has an asset that keeps its vector data, takes the tint and paints something", arguments: Icon.allCases)
+    @Test("every icon has an asset that takes the tint and paints something", arguments: Icon.allCases)
     func asset(icon: Icon) throws {
         #if canImport(UIKit)
             let image = try #require(UIImage(named: icon.rawValue))
@@ -520,7 +520,6 @@ The sources are pinned to commits, so two runs produce the same files.
 """
 import json
 import re
-import shutil
 import sys
 import urllib.request
 from pathlib import Path
@@ -1068,6 +1067,8 @@ scripts/check.sh
 ```
 
 Expected: no output from the script, then the three lines of the Verify command.
+
+Then add a space by hand in `BTRemote/InfoPlist.xcstrings`: the script replaces `蓝牙遥控器` with `ThumbPad` and leaves the zh-Hans usage description as `ThumbPad使用蓝牙，…`; make it `ThumbPad 使用蓝牙，…`, like the other zh-Hans strings of the rename.
 
 - [ ] **Step 6: Look for old names in code and plists**
 
@@ -1698,7 +1699,7 @@ Ask the user for the build number TestFlight shows. Expected: `4`, the same numb
 - None.
 
 **Acceptance Criteria:**
-- [ ] `scripts/check.sh` prints its four lines: lint, 21, 75, 75.
+- [ ] `scripts/check.sh` prints its four lines: lint, 21, 20, 20.
 - [ ] The branch is merged into `main` and pushed, and the Pages workflow has run on `main`: triggered by the merge, or dispatched once by hand when the merge did not trigger it.
 - [ ] `https://froggeric.github.io/thumbpad/privacy/` answers 200.
 - [ ] No old identity outside the attribution lines.

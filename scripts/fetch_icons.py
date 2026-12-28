@@ -8,7 +8,6 @@ The sources are pinned to commits, so two runs produce the same files.
 """
 import json
 import re
-import shutil
 import sys
 import urllib.request
 from pathlib import Path
