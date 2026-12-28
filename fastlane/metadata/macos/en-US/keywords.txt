@@ -1,1 +1,1 @@
-keyboard,mouse,trackpad,touchpad,media,presenter,clicker,tv,pc,controller,wireless,hid,bluetooth
+remote,touchpad,pointer,media,presenter,clicker,hid,pc,mac,tv,mousepad,slides
