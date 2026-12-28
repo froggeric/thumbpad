@@ -238,6 +238,21 @@ swiftformat --lint .
 swiftlint lint --strict
 echo "lint: swiftformat and swiftlint are clean"
 
+# no Apple symbol name in the sources: every icon is drawn through Icon
+symbol_names() {
+    for dir in BTRemote Shared; do
+        if [ -d "$dir" ]; then
+            grep -rnE 'systemName|systemImage' "$dir" || true
+        fi
+    done
+}
+LEFT=$(symbol_names)
+if [ -n "$LEFT" ]; then
+    echo "$LEFT" >&2
+    echo "Apple symbol names are not allowed: draw the icon through Icon" >&2
+    exit 1
+fi
+
 # an id is unique; the same simulator name can exist under several runtimes.
 # the list is captured first: a grep that stops early would fail under pipefail
 SIMULATORS=$(xcrun simctl list devices available)
