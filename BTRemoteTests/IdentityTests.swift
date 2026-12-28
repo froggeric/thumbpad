@@ -33,6 +33,8 @@ struct IdentityTests {
             let url = try #require(Bundle.main.url(forResource: "Watch4Pad", withExtension: "app", subdirectory: "Watch"))
             let info = try #require(NSDictionary(contentsOf: url.appendingPathComponent("Info.plist")) as? [String: Any])
             #expect(info["WKCompanionAppBundleIdentifier"] as? String == Bundle.main.bundleIdentifier)
+        #else
+            #expect(Bundle.main.url(forResource: "Watch4Pad", withExtension: "app", subdirectory: "Watch") == nil)
         #endif
     }
 }
