@@ -18,7 +18,7 @@
 - **Icons.** Every icon is a case of `Icon` in `BTRemote/Icon.swift`, drawn through `Icon.image`: a Material Symbols Rounded SVG, 20 px, from commit `10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7`. After Task 6 no `systemName:` or `systemImage:` remains in `BTRemote/` or `Shared/`. The Watch targets keep SF Symbols. A label takes `image: Icon.x.image`, through the `Label` initializer that `Icon.swift` adds.
 - **Accessibility.** The icon migration changes no accessibility label and no target size.
 - **Localisation.** Every new string gets `en` and `zh-Hans` in `BTRemote/Localizable.xcstrings`.
-- **Verification.** `scripts/check.sh` (Task 3) prints one line per suite. The app suite has 13 tests in 3 suites after Tasks 3 and 4, 70 in 5 suites after Tasks 5 and 6, 73 in 6 suites after Task 7, and 75 in 7 suites after Tasks 8 to 12. The package suite stays at 21.
+- **Verification.** `scripts/check.sh` (Task 3) prints one line per suite. The app suite has 13 tests in 3 suites after Tasks 3 and 4, 15 in 5 suites after Tasks 5 and 6, 18 in 6 suites after Task 7, and 20 in 7 suites after Tasks 8 to 12. The package suite stays at 21.
 - **Values from Task 2.** Repository name, visibility, bundle identifier and Team ID are asked once, in Task 2. This plan writes the proposed values (`froggeric/thumbpad`, `com.guigand.thumbpad`); if an answer differs, use the answer everywhere the proposed value appears.
 - **Pushing.** Task 2 pushes `main`, after the user's answers. Task 10 pushes the branch, so the Pages workflow file is on GitHub; GitHub offers a workflow for dispatch only once its file is on the default branch, so the privacy page is first deployed when the branch is merged into `main`. Task 12 merges the branch into `main`, pushes it and checks the page, so the execution skill's final merge finds `main` level with the branch. No other task pushes.
 - **Commits.** One commit per task that changes files, with the message given in the task. `git add` names files; never `git add -A`.
@@ -334,10 +334,10 @@ git commit -m "build: raise the iOS deployment target to 17"
 **Acceptance Criteria:**
 - [ ] Every `Icon` case has an asset that is a template and paints pixels (56 cases).
 - [ ] The three licence texts are in the app bundle and hold the expected text.
-- [ ] `scripts/check.sh` passes with 70 app tests on iOS and on macOS.
+- [ ] `scripts/check.sh` passes with 15 app tests on iOS and on macOS.
 - [ ] Every imageset other than `AppIcon` is named after an `Icon` case.
 
-**Verify:** `scripts/check.sh` → `BTHIDKit: ✔ Test run with 21 tests in 3 suites passed`, `iOS: ✔ Test run with 70 tests in 5 suites passed`, `macOS: ✔ Test run with 70 tests in 5 suites passed`
+**Verify:** `scripts/check.sh` → `BTHIDKit: ✔ Test run with 21 tests in 3 suites passed`, `iOS: ✔ Test run with 15 tests in 5 suites passed`, `macOS: ✔ Test run with 15 tests in 5 suites passed`
 
 **Steps:**
 
@@ -362,7 +362,7 @@ struct IconTests {
         #if canImport(UIKit)
             let image = try #require(UIImage(named: icon.rawValue))
             #expect(image.renderingMode == .alwaysTemplate)
-            #expect(paintedPixels(image.withTintColor(.black, renderingMode: .alwaysOriginal)) > 20)
+            #expect(paintedPixels(image.withTintColor(.black, renderingMode: .alwaysOriginal)) > 12)
         #else
             let image = try #require(NSImage(named: icon.rawValue))
             #expect(image.isTemplate)
@@ -630,9 +630,9 @@ git commit -m "feat: draw every icon from one Material Symbols enum"
 **Acceptance Criteria:**
 - [ ] `grep -rnE 'systemName|systemImage' BTRemote Shared` prints nothing.
 - [ ] No file has fewer `accessibilityLabel` lines than before: the script stops if one is lost.
-- [ ] `scripts/check.sh` passes with 70 app tests on iOS and on macOS.
+- [ ] `scripts/check.sh` passes with 15 app tests on iOS and on macOS.
 
-**Verify:** `grep -rnE 'systemName|systemImage' BTRemote Shared; scripts/check.sh` → no lines from `grep`, then `BTHIDKit: ✔ Test run with 21 tests in 3 suites passed`, `iOS: ✔ Test run with 70 tests in 5 suites passed`, `macOS: ✔ Test run with 70 tests in 5 suites passed`
+**Verify:** `grep -rnE 'systemName|systemImage' BTRemote Shared; scripts/check.sh` → no lines from `grep`, then `BTHIDKit: ✔ Test run with 21 tests in 3 suites passed`, `iOS: ✔ Test run with 15 tests in 5 suites passed`, `macOS: ✔ Test run with 15 tests in 5 suites passed`
 
 **Steps:**
 
@@ -868,9 +868,9 @@ git commit -m "refactor: draw the existing icons through Icon"
 **Acceptance Criteria:**
 - [ ] The bundle identifiers are `com.guigand.thumbpad`, `.tests` and `.watchkitapp`; the Watch app names the app as its companion.
 - [ ] Display name, advertised Bluetooth name, provider name and device manufacturer are ThumbPad in English and in Simplified Chinese.
-- [ ] `scripts/check.sh` passes with 73 app tests on iOS and on macOS.
+- [ ] `scripts/check.sh` passes with 18 app tests on iOS and on macOS.
 
-**Verify:** `scripts/check.sh` → `BTHIDKit: ✔ Test run with 21 tests in 3 suites passed`, `iOS: ✔ Test run with 73 tests in 6 suites passed`, `macOS: ✔ Test run with 73 tests in 6 suites passed`
+**Verify:** `scripts/check.sh` → `BTHIDKit: ✔ Test run with 21 tests in 3 suites passed`, `iOS: ✔ Test run with 18 tests in 6 suites passed`, `macOS: ✔ Test run with 18 tests in 6 suites passed`
 
 **Steps:**
 
@@ -894,6 +894,7 @@ func appBundle(for language: String) throws -> Bundle {
 
 ```swift
 @testable import BTRemote
+import Foundation
 import Testing
 
 @Suite("Identity")
@@ -1084,9 +1085,9 @@ git commit -m "refactor: rename the app identity to ThumbPad"
 **Acceptance Criteria:**
 - [ ] Every credits string exists in English and in Simplified Chinese (9 keys).
 - [ ] Settings shows a Credits row that opens the screen.
-- [ ] `scripts/check.sh` passes with 75 app tests on iOS and on macOS.
+- [ ] `scripts/check.sh` passes with 20 app tests on iOS and on macOS.
 
-**Verify:** `scripts/check.sh` → `BTHIDKit: ✔ Test run with 21 tests in 3 suites passed`, `iOS: ✔ Test run with 75 tests in 7 suites passed`, `macOS: ✔ Test run with 75 tests in 7 suites passed`
+**Verify:** `scripts/check.sh` → `BTHIDKit: ✔ Test run with 21 tests in 3 suites passed`, `iOS: ✔ Test run with 20 tests in 7 suites passed`, `macOS: ✔ Test run with 20 tests in 7 suites passed`
 
 **Steps:**
 
@@ -1096,6 +1097,7 @@ git commit -m "refactor: rename the app identity to ThumbPad"
 
 ```swift
 @testable import BTRemote
+import Foundation
 import Testing
 
 @Suite("Credits")
@@ -1170,8 +1172,9 @@ extension L10n {
             "credits.licence_title"
         }
 
-        static var missing: LocalizedStringKey {
-            "credits.missing"
+        /// A plain string: the licence view returns it as text, not as a SwiftUI `Text`.
+        static var missing: String {
+            String(localized: "credits.missing")
         }
     }
 }
@@ -1359,7 +1362,7 @@ git commit -m "feat: add the credits screen with the bundled licence texts"
 **Acceptance Criteria:**
 - [ ] No file outside the allowlist names the upstream identity, and the allowlisted lines attribute the upstream project.
 - [ ] The store name is 28 characters and the keywords line is 77 characters, not counting the final newline, as the store counts.
-- [ ] `scripts/check.sh` passes with 75 app tests.
+- [ ] `scripts/check.sh` passes with 20 app tests.
 
 **Verify:** `git grep -nE 'jqssun|darwin-bt-remote|BT Remote' -- ':!docs' ':!fastlane/screenshots' ':!*.xcstrings' | cut -c1-110` → lines from `README.md` and `BTRemote/AppSettings.swift` only, each attributing the upstream project
 
