@@ -41,27 +41,29 @@ struct RemoteTabView: View {
         ToolbarItem(placement: .primaryAction) {
             Menu {
                 Picker(L10n.Remote.mode, selection: $mode) {
-                    Label(L10n.Tab.keyboard, systemImage: "keyboard").tag(RemoteMode.keyboard)
-                    Label(L10n.Tab.remote, systemImage: "gamecontroller").tag(RemoteMode.remote)
+                    Label(L10n.Tab.keyboard, image: Icon.keyboard.image).tag(RemoteMode.keyboard)
+                    Label(L10n.Tab.remote, image: Icon.tvRemote.image).tag(RemoteMode.remote)
                 }
                 if mode == .keyboard {
                     Toggle(L10n.Keyboard.liveTyping, isOn: $liveTyping)
                 }
             } label: {
-                Image(systemName: "ellipsis")
+                Icon.moreHoriz.image
             }
         }
     }
 }
 
 struct NotConnectedView: View {
-    let icon: String
+    let icon: Icon
     let goToSetup: () -> Void
 
     var body: some View {
         VStack(spacing: 16) {
-            Image(systemName: icon)
-                .font(.system(size: 56))
+            icon.image
+                .resizable()
+                .scaledToFit()
+                .frame(width: 56, height: 56)
                 .foregroundColor(.secondary)
             Text(L10n.Remote.notConnectedTitle)
                 .font(.title2.weight(.semibold))

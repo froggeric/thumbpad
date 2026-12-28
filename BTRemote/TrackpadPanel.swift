@@ -109,8 +109,8 @@ struct TrackpadPanel: View {
 
     private var scrollColumn: some View {
         VStack(spacing: cellGap) {
-            scrollButton("arrow.up", L10n.Mouse.wheelUp, scrollAmount)
-            scrollButton("arrow.down", L10n.Mouse.wheelDown, -scrollAmount)
+            scrollButton(Icon.arrowUpward, L10n.Mouse.wheelUp, scrollAmount)
+            scrollButton(Icon.arrowDownward, L10n.Mouse.wheelDown, -scrollAmount)
         }
     }
 
@@ -138,12 +138,12 @@ struct TrackpadPanel: View {
         .accessibilityLabel(label)
     }
 
-    private func scrollButton(_ icon: String, _ label: LocalizedStringKey, _ wheel: Int8) -> some View {
+    private func scrollButton(_ icon: Icon, _ label: LocalizedStringKey, _ wheel: Int8) -> some View {
         HoldButton(
             onPress: { hid.scroll(wheel) },
             onRelease: {},
             background: { RoundedRectangle(cornerRadius: 12).fill(groupFill) },
-            label: { Image(systemName: icon).font(.body) }
+            label: { icon.image }
         )
         .accessibilityLabel(label)
     }

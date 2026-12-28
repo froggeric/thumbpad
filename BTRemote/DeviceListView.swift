@@ -24,11 +24,11 @@ struct DeviceListView: View {
             Section {
                 if central.isScanning {
                     Button(role: .destructive) { central.stopScan() } label: {
-                        Label(L10n.Action.stopScanning, systemImage: "stop.circle")
+                        Label(L10n.Action.stopScanning, image: Icon.stopCircle.image)
                     }
                 } else {
                     Button { central.startScan() } label: {
-                        Label(L10n.Action.scanNearbyDevices, systemImage: "magnifyingglass")
+                        Label(L10n.Action.scanNearbyDevices, image: Icon.search.image)
                     }
                 }
             }
@@ -72,7 +72,7 @@ struct DeviceListView: View {
                 }
                 .pickerStyle(.inline)
             } label: {
-                Label(L10n.Sort.title, systemImage: "ellipsis")
+                Label(L10n.Sort.title, image: Icon.moreHoriz.image)
             }
         }
     }

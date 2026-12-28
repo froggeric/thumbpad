@@ -15,10 +15,10 @@ struct DPadView: View {
                 wedge(.menuLeft, 135, 225, L10n.Remote.left)
                 wedge(.menuRight, -45, 45, L10n.Remote.right)
 
-                arrow("chevron.up").offset(y: -d * 0.34)
-                arrow("chevron.down").offset(y: d * 0.34)
-                arrow("chevron.left").offset(x: -d * 0.34)
-                arrow("chevron.right").offset(x: d * 0.34)
+                arrow(Icon.expandMore).offset(y: -d * 0.34)
+                arrow(Icon.expandLess).offset(y: d * 0.34)
+                arrow(Icon.chevronLeft).offset(x: -d * 0.34)
+                arrow(Icon.chevronRight).offset(x: d * 0.34)
 
                 center.frame(width: d / 3, height: d / 3)
             }
@@ -36,9 +36,8 @@ struct DPadView: View {
         .accessibilityLabel(label)
     }
 
-    private func arrow(_ icon: String) -> some View {
-        Image(systemName: icon)
-            .font(.title2.weight(.semibold))
+    private func arrow(_ icon: Icon) -> some View {
+        icon.image
             .foregroundColor(.primary)
             .allowsHitTesting(false)
             .accessibilityHidden(true)

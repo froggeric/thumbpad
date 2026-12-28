@@ -17,19 +17,19 @@ struct GuideView: View {
             switch transport {
             case .lowEnergy:
                 Section(header: header(L10n.Setup.fromApp, L10n.Setup.connectFromThisApp), footer: fromAppFooter) {
-                    step("1.circle", L10n.Setup.fromAppStep1)
-                    step("2.circle", L10n.Setup.fromAppStep2)
+                    step(Icon.looksOne, L10n.Setup.fromAppStep1)
+                    step(Icon.looksTwo, L10n.Setup.fromAppStep2)
                 }
                 Section(header: header(L10n.Setup.fromDevice, L10n.Setup.connectFromTargetDevice), footer: fromDeviceFooter) {
-                    step("1.circle", L10n.Setup.fromDeviceStep1)
-                    step("2.circle", Text(verbatim: L10n.Setup.fromDeviceStep2(advertisedName)))
-                    step("3.circle", L10n.Setup.fromDeviceStep3)
+                    step(Icon.looksOne, L10n.Setup.fromDeviceStep1)
+                    step(Icon.looksTwo, Text(verbatim: L10n.Setup.fromDeviceStep2(advertisedName)))
+                    step(Icon.looksThree, L10n.Setup.fromDeviceStep3)
                 }
             case .classic:
                 Section(footer: footer) {
-                    step("1.circle", L10n.Setup.classicStep1)
-                    step("2.circle", L10n.Setup.classicStep2)
-                    step("3.circle", L10n.Setup.classicStep3)
+                    step(Icon.looksOne, L10n.Setup.classicStep1)
+                    step(Icon.looksTwo, L10n.Setup.classicStep2)
+                    step(Icon.looksThree, L10n.Setup.classicStep3)
                 }
             }
         }
@@ -94,12 +94,12 @@ struct GuideView: View {
         }
     }
 
-    private func step(_ icon: String, _ text: LocalizedStringKey) -> some View {
+    private func step(_ icon: Icon, _ text: LocalizedStringKey) -> some View {
         step(icon, Text(text))
     }
 
-    private func step(_ icon: String, _ text: Text) -> some View {
-        Label { text } icon: { Image(systemName: icon) }
+    private func step(_ icon: Icon, _ text: Text) -> some View {
+        Label { text } icon: { icon.image }
     }
 
     private func header(_ title: LocalizedStringKey, _ subtitle: LocalizedStringKey) -> some View {

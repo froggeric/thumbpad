@@ -26,13 +26,13 @@ struct ContentView: View {
     var body: some View {
         TabView(selection: $tab) {
             SetupView()
-                .tabItem { Label(L10n.Tab.setup, systemImage: "gearshape") }
+                .tabItem { Label(L10n.Tab.setup, image: Icon.settings.image) }
                 .tag(Tab.setup)
             RemoteTabView(goToSetup: { tab = .setup })
-                .tabItem { Label(L10n.Tab.remote, systemImage: "keyboard") }
+                .tabItem { Label(L10n.Tab.remote, image: Icon.keyboard.image) }
                 .tag(Tab.remote)
             SettingsView()
-                .tabItem { Label(L10n.Tab.settings, systemImage: "slider.horizontal.3") }
+                .tabItem { Label(L10n.Tab.settings, image: Icon.tune.image) }
                 .tag(Tab.settings)
         }
         .environmentObject(directInput)

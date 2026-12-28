@@ -112,15 +112,15 @@ struct SetupView: View {
     private var guideSection: some View {
         Section(header: Text(L10n.Setup.help)) {
             NavigationLink { GuideView(transport: .lowEnergy) } label: {
-                Label(L10n.Setup.lowEnergyGuide, systemImage: "questionmark.circle")
+                Label(L10n.Setup.lowEnergyGuide, image: Icon.help.image)
             }
             #if os(macOS)
                 NavigationLink { GuideView(transport: .classic) } label: {
-                    Label(L10n.Setup.classicGuide, systemImage: "questionmark.circle")
+                    Label(L10n.Setup.classicGuide, image: Icon.help.image)
                 }
             #endif
             Link(destination: AppSettings.instructionsURL) {
-                Label(L10n.Setup.videoInstructions, systemImage: "play.circle")
+                Label(L10n.Setup.videoInstructions, image: Icon.playCircle.image)
             }
         }
     }
@@ -200,17 +200,17 @@ struct SetupView: View {
         Section(header: Text(L10n.Section.connection), footer: Text(L10n.Setup.deviceNameLimitation)) {
             if lowEnergy.isAdvertising {
                 Button(role: .destructive) { lowEnergy.stop() } label: {
-                    Label(L10n.Action.stopAdvertising, systemImage: "stop.circle")
+                    Label(L10n.Action.stopAdvertising, image: Icon.stopCircle.image)
                 }
             } else {
                 Button { _startAdvertising() } label: {
-                    Label(L10n.Action.startAdvertising, systemImage: "antenna.radiowaves.left.and.right")
+                    Label(L10n.Action.startAdvertising, image: Icon.settingsInputAntenna.image)
                 }
             }
             NavigationLink {
                 DeviceListView()
             } label: {
-                Label(L10n.Section.devices, systemImage: "dot.radiowaves.left.and.right")
+                Label(L10n.Section.devices, image: Icon.devices.image)
             }
         }
         .onAppear(perform: _seedAliasesFromScan)
@@ -292,10 +292,10 @@ struct SetupView: View {
                 Button {
                     _ = classic.presentPairingPicker(title: L10n.Classic.pairWindowTitle, message: L10n.Classic.pairWindowDescription)
                 } label: {
-                    Label(L10n.Classic.pairNewDevice, systemImage: "plus.circle")
+                    Label(L10n.Classic.pairNewDevice, image: Icon.addCircle.image)
                 }
                 Button { classic.refreshPairedDevices() } label: {
-                    Label(L10n.Classic.refresh, systemImage: "arrow.clockwise")
+                    Label(L10n.Classic.refresh, image: Icon.refresh.image)
                 }
                 ForEach(classic.pairedDevices) { peer in
                     pairedDeviceRow(peer)
@@ -320,7 +320,7 @@ struct SetupView: View {
                     }
                 } label: {
                     HStack {
-                        Image(systemName: isLive ? "link.circle.fill" : "link.circle")
+                        (isLive ? Icon.link : Icon.linkOff).image
                             .foregroundColor(isLive ? .green : .accentColor)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: peer.name).foregroundColor(.primary)
@@ -334,7 +334,7 @@ struct SetupView: View {
                 }
                 .buttonStyle(.plain)
                 Button(role: .destructive) { classic.forgetDevice(id: peer.id) } label: {
-                    Image(systemName: "trash")
+                    Icon.delete.image
                 }
                 .buttonStyle(.borderless)
             }
@@ -345,7 +345,7 @@ struct SetupView: View {
         private var directInputSection: some View {
             Section(header: Text(L10n.DirectInput.section), footer: Text(L10n.DirectInput.releaseHint)) {
                 Toggle(isOn: directInputBinding) {
-                    Label(L10n.DirectInput.toggle, systemImage: "rectangle.and.hand.point.up.left")
+                    Label(L10n.DirectInput.toggle, image: Icon.touchApp.image)
                 }
                 HStack {
                     Text(verbatim: "Top Edge Crossing")
@@ -396,7 +396,7 @@ struct SetupView: View {
                 footer: Text(directInput.hasInputDevice ? L10n.DirectInput.releaseHint : L10n.DirectInput.iosNoDevice)
             ) {
                 Toggle(isOn: directInputBinding) {
-                    Label(L10n.DirectInput.toggle, systemImage: "rectangle.and.hand.point.up.left")
+                    Label(L10n.DirectInput.toggle, image: Icon.touchApp.image)
                 }
                 .disabled(!directInput.hasInputDevice)
                 if let lastError = directInput.lastError {

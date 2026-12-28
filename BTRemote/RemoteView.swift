@@ -3,16 +3,16 @@ import SwiftUI
 
 private struct ConsumerButton {
     let report: ConsumerReport
-    let icon: String
+    let icon: Icon
     let label: LocalizedStringKey
 
-    init(_ key: ConsumerKey, _ icon: String, _ label: LocalizedStringKey) {
+    init(_ key: ConsumerKey, _ icon: Icon, _ label: LocalizedStringKey) {
         report = ConsumerReport(key: key)
         self.icon = icon
         self.label = label
     }
 
-    init(_ report: ConsumerReport, _ icon: String, _ label: LocalizedStringKey) {
+    init(_ report: ConsumerReport, _ icon: Icon, _ label: LocalizedStringKey) {
         self.report = report
         self.icon = icon
         self.label = label
@@ -29,7 +29,7 @@ struct RemoteView: View {
         if hid.isActive || developerMode {
             controls
         } else {
-            NotConnectedView(icon: "gamecontroller", goToSetup: goToSetup)
+            NotConnectedView(icon: Icon.tvRemote, goToSetup: goToSetup)
         }
     }
 
@@ -71,9 +71,9 @@ struct RemoteView: View {
 
     private var mediaPill: some View {
         HStack(spacing: 0) {
-            consumerMember(.init(.rewind, "backward.fill", L10n.Media.rewind))
-            consumerMember(.init(.playPause, "playpause.fill", L10n.Media.playPause))
-            consumerMember(.init(.fastForward, "forward.fill", L10n.Media.fastForward))
+            consumerMember(.init(.rewind, Icon.fastRewind, L10n.Media.rewind))
+            consumerMember(.init(.playPause, Icon.playPause, L10n.Media.playPause))
+            consumerMember(.init(.fastForward, Icon.fastForward, L10n.Media.fastForward))
         }
         .background(RoundedRectangle(cornerRadius: 26).fill(groupFill))
     }
@@ -82,20 +82,20 @@ struct RemoteView: View {
         HStack(spacing: cellGap) {
             sideColumn(
                 pill: { verticalPill(
-                    .init(.volumeUp, "speaker.wave.3.fill", L10n.Media.volumeUp),
-                    .init(.volumeDown, "speaker.wave.1.fill", L10n.Media.volumeDown)
+                    .init(.volumeUp, Icon.volumeUp, L10n.Media.volumeUp),
+                    .init(.volumeDown, Icon.volumeDown, L10n.Media.volumeDown)
                 ) },
-                tail: { consumerCircle(.init(.mute, "speaker.slash.fill", L10n.Media.mute)) }
+                tail: { consumerCircle(.init(.mute, Icon.volumeOff, L10n.Media.mute)) }
             )
             numberColumn([(1, .digit1), (4, .digit4), (7, .digit7)])
             numberColumn([(2, .digit2), (5, .digit5), (8, .digit8)])
             numberColumn([(3, .digit3), (6, .digit6), (9, .digit9)])
             sideColumn(
                 pill: { verticalPill(
-                    .init(.channelUp, "plus", L10n.Remote.channelUp),
-                    .init(.channelDown, "minus", L10n.Remote.channelDown)
+                    .init(.channelUp, Icon.add, L10n.Remote.channelUp),
+                    .init(.channelDown, Icon.remove, L10n.Remote.channelDown)
                 ) },
-                tail: { consumerCircle(.init(.closedCaption, "captions.bubble", L10n.Remote.closedCaptions)) }
+                tail: { consumerCircle(.init(.closedCaption, Icon.closedCaption, L10n.Remote.closedCaptions)) }
             )
         }
     }
@@ -131,11 +131,11 @@ struct RemoteView: View {
 
     private var bottomRow: some View {
         HStack(spacing: cellGap) {
-            consumerCircle(.init(.acBack, "arrow.left", L10n.Remote.back))
-            consumerCircle(.init(.acHome, "house.fill", L10n.Remote.home))
+            consumerCircle(.init(.acBack, Icon.arrowBack, L10n.Remote.back))
+            consumerCircle(.init(.acHome, Icon.home, L10n.Remote.home))
             numberCircle(0, .digit0)
-            consumerCircle(.init(.menu, "list.bullet", L10n.Remote.menu))
-            consumerCircle(.init(.power, "power", L10n.Remote.power))
+            consumerCircle(.init(.menu, Icon.menu, L10n.Remote.menu))
+            consumerCircle(.init(.power, Icon.powerSettingsNew, L10n.Remote.power))
         }
     }
 
@@ -151,7 +151,7 @@ struct RemoteView: View {
             onPress: { hid.sendConsumer(button.report) },
             onRelease: { hid.sendConsumer(.zero) },
             background: { Circle().fill(groupFill) },
-            label: { Image(systemName: button.icon).font(.title3) }
+            label: { button.icon.image }
         )
         .accessibilityLabel(button.label)
     }
@@ -161,7 +161,7 @@ struct RemoteView: View {
             onPress: { hid.sendConsumer(button.report) },
             onRelease: { hid.sendConsumer(.zero) },
             background: { Color.clear },
-            label: { Image(systemName: button.icon).font(.title3) }
+            label: { button.icon.image }
         )
         .accessibilityLabel(button.label)
     }

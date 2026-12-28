@@ -20,7 +20,7 @@ struct KeyboardView: View {
         if hid.isActive || developerMode {
             editor
         } else {
-            NotConnectedView(icon: "keyboard", goToSetup: goToSetup)
+            NotConnectedView(icon: Icon.keyboard, goToSetup: goToSetup)
         }
     }
 
@@ -58,28 +58,37 @@ struct KeyboardView: View {
 
     @ViewBuilder
     private var accessoryBar: some View {
-        accessoryKey("escape", L10n.Keyboard.esc) { press(.escape) }
-        accessoryKey("arrow.right.to.line", L10n.Keyboard.tab) { press(.tab) }
+        textKey(L10n.Keyboard.esc) { press(.escape) }
+        accessoryKey(Icon.keyboardTab, L10n.Keyboard.tab) { press(.tab) }
         Button {
             Haptics.tap()
             toggle(.leftCtrl)
         } label: {
-            Image(systemName: "control")
+            Icon.keyboardControlKey.image
                 .foregroundStyle(mods.contains(.leftCtrl) ? Color.accentColor : Color.primary)
         }
         .accessibilityLabel(L10n.Keyboard.ctrl)
         ArrowPad { press($0) }
-        accessoryKey("delete.left", L10n.Keyboard.backspace) { press(.backspace) }
+        accessoryKey(Icon.keyboardBackspace, L10n.Keyboard.backspace) { press(.backspace) }
         Spacer()
         Button(L10n.Keyboard.done) { focused = false }
     }
 
-    private func accessoryKey(_ symbol: String, _ label: LocalizedStringKey, _ tap: @escaping () -> Void) -> some View {
+    private func accessoryKey(_ icon: Icon, _ label: LocalizedStringKey, _ tap: @escaping () -> Void) -> some View {
+        key(label, tap) { icon.image.foregroundStyle(Color.primary) }
+    }
+
+    /// Escape has no Material glyph, so it keeps a text label.
+    private func textKey(_ label: LocalizedStringKey, _ tap: @escaping () -> Void) -> some View {
+        key(label, tap) { Text(label).font(.body) }
+    }
+
+    private func key(_ label: LocalizedStringKey, _ tap: @escaping () -> Void, @ViewBuilder view: () -> some View) -> some View {
         Button {
             Haptics.tap()
             tap()
         } label: {
-            Image(systemName: symbol).foregroundStyle(Color.primary)
+            view()
         }
         .accessibilityLabel(label)
     }
@@ -154,7 +163,7 @@ struct KeyboardView: View {
     @ViewBuilder
     private func keyLabel(_ label: KeyCap.Label) -> some View {
         switch label {
-        case let .symbol(name): Image(systemName: name).font(.body)
+        case let .symbol(icon): icon.image
         case let .text(value): Text(value).font(.footnote)
         case .blank: Color.clear
         }
@@ -171,34 +180,34 @@ struct KeyboardView: View {
 
     private var row1: [KeyCap] {
         [
-            KeyCap(.symbol("escape"), L10n.Keyboard.esc, .key(.escape)),
-            KeyCap(.symbol("arrow.right.to.line"), L10n.Keyboard.tab, .key(.tab)),
+            KeyCap(.text(L10n.Keyboard.esc), L10n.Keyboard.esc, .key(.escape)),
+            KeyCap(.symbol(Icon.keyboardTab), L10n.Keyboard.tab, .key(.tab)),
             KeyCap(.text(L10n.Keyboard.printScreen), L10n.Keyboard.printScreen, .key(.printScreen)),
-            KeyCap(.symbol("arrow.up"), L10n.Keyboard.up, .key(.upArrow)),
-            KeyCap(.symbol("delete.left"), weight: 1.5, L10n.Keyboard.backspace, .key(.backspace)),
-            KeyCap(.symbol("return"), weight: 1.5, L10n.Keyboard.enter, .key(.return))
+            KeyCap(.symbol(Icon.keyboardArrowUp), L10n.Keyboard.up, .key(.upArrow)),
+            KeyCap(.symbol(Icon.keyboardBackspace), weight: 1.5, L10n.Keyboard.backspace, .key(.backspace)),
+            KeyCap(.symbol(Icon.keyboardReturn), weight: 1.5, L10n.Keyboard.enter, .key(.return))
         ]
     }
 
     private var row2: [KeyCap] {
         [
-            KeyCap(.symbol("shift"), L10n.Keyboard.shift, .modifier(.leftShift)),
-            KeyCap(.symbol("command"), L10n.Keyboard.meta, .modifier(.leftGUI)),
-            KeyCap(.symbol("arrow.left"), L10n.Keyboard.left, .key(.leftArrow)),
-            KeyCap(.symbol("arrow.down"), L10n.Keyboard.down, .key(.downArrow)),
-            KeyCap(.symbol("arrow.right"), L10n.Keyboard.right, .key(.rightArrow)),
-            KeyCap(.symbol("command"), L10n.Keyboard.meta, .modifier(.rightGUI)),
-            KeyCap(.symbol("shift"), L10n.Keyboard.shift, .modifier(.rightShift))
+            KeyCap(.symbol(Icon.shift), L10n.Keyboard.shift, .modifier(.leftShift)),
+            KeyCap(.symbol(Icon.keyboardCommandKey), L10n.Keyboard.meta, .modifier(.leftGUI)),
+            KeyCap(.symbol(Icon.keyboardArrowLeft), L10n.Keyboard.left, .key(.leftArrow)),
+            KeyCap(.symbol(Icon.keyboardArrowDown), L10n.Keyboard.down, .key(.downArrow)),
+            KeyCap(.symbol(Icon.keyboardArrowRight), L10n.Keyboard.right, .key(.rightArrow)),
+            KeyCap(.symbol(Icon.keyboardCommandKey), L10n.Keyboard.meta, .modifier(.rightGUI)),
+            KeyCap(.symbol(Icon.shift), L10n.Keyboard.shift, .modifier(.rightShift))
         ]
     }
 
     private var row3: [KeyCap] {
         [
-            KeyCap(.symbol("control"), L10n.Keyboard.ctrl, .modifier(.leftCtrl)),
-            KeyCap(.symbol("option"), L10n.Keyboard.alt, .modifier(.leftAlt)),
+            KeyCap(.symbol(Icon.keyboardControlKey), L10n.Keyboard.ctrl, .modifier(.leftCtrl)),
+            KeyCap(.symbol(Icon.keyboardOptionKey), L10n.Keyboard.alt, .modifier(.leftAlt)),
             KeyCap(.blank, weight: 3, L10n.Keyboard.space, .key(.space)),
             KeyCap(.text(L10n.Keyboard.altGr), L10n.Keyboard.altGr, .modifier(.rightAlt)),
-            KeyCap(.symbol("control"), L10n.Keyboard.ctrl, .modifier(.rightCtrl))
+            KeyCap(.symbol(Icon.keyboardControlKey), L10n.Keyboard.ctrl, .modifier(.rightCtrl))
         ]
     }
 
@@ -253,7 +262,7 @@ struct KeyboardView: View {
 
 private struct KeyCap {
     enum Label {
-        case symbol(String)
+        case symbol(Icon)
         case text(LocalizedStringKey)
         case blank
     }

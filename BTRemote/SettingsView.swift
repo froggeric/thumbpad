@@ -48,7 +48,7 @@ struct SettingsView: View {
                         Text(language.title).tag(language.rawValue)
                     }
                 } label: {
-                    Label(L10n.Settings.language, systemImage: "globe")
+                    Label(L10n.Settings.language, image: Icon.language.image)
                 }
             }
             Section(header: Text(L10n.Appearance.settings)) {
@@ -65,7 +65,7 @@ struct SettingsView: View {
                 NavigationLink {
                     TrackpadGestureSettingsView()
                 } label: {
-                    Label(L10n.Gesture.sectionTitle, systemImage: "hand.draw")
+                    Label(L10n.Gesture.sectionTitle, image: Icon.gesture.image)
                 }
             }
             #if os(macOS)
@@ -119,7 +119,7 @@ struct SettingsView: View {
             Section(header: Text(L10n.Settings.advanced)) {
                 Toggle(L10n.Settings.developerMode, isOn: $developerMode)
                 Link(destination: AppSettings.repoURL) {
-                    Label(L10n.Settings.sourceCode, systemImage: "chevron.left.forwardslash.chevron.right")
+                    Label(L10n.Settings.sourceCode, image: Icon.code.image)
                 }
             }
             if developerMode, hid.isActive { batterySection }
@@ -162,7 +162,7 @@ struct SettingsView: View {
     private var resetSection: some View {
         Section {
             Button(role: .destructive) { showReset = true } label: {
-                Label(L10n.Settings.reset, systemImage: "trash")
+                Label(L10n.Settings.reset, image: Icon.delete.image)
             }
         }
     }

@@ -27,7 +27,7 @@ struct DeviceRow<Trailing: View>: View {
             .accessibilityLabel(Text(verbatim: accessibilityLabel ?? entry.displayName))
 
             Button(action: onInfo) {
-                Image(systemName: "info.circle").foregroundColor(.accentColor)
+                Icon.info.image.foregroundColor(.accentColor)
             }
             .buttonStyle(.borderless)
             .accessibilityLabel(L10n.DeviceInfo.info)
@@ -76,7 +76,7 @@ struct RowLeadingStatus: View {
             case .connecting:
                 ProgressView()
             case .active:
-                Image(systemName: "checkmark")
+                Icon.check.image
                     .font(.body.weight(.semibold))
                     .foregroundColor(.accentColor)
             }
@@ -100,7 +100,7 @@ struct ConnectedDeviceRow: View {
                 label
             }
             Button(action: onInfo) {
-                Image(systemName: "info.circle").foregroundColor(.accentColor)
+                Icon.info.image.foregroundColor(.accentColor)
             }
             .buttonStyle(.borderless)
             .accessibilityLabel(L10n.DeviceInfo.info)
