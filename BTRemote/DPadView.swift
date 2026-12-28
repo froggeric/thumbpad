@@ -15,8 +15,8 @@ struct DPadView: View {
                 wedge(.menuLeft, 135, 225, L10n.Remote.left)
                 wedge(.menuRight, -45, 45, L10n.Remote.right)
 
-                arrow(Icon.expandMore).offset(y: -d * 0.34)
-                arrow(Icon.expandLess).offset(y: d * 0.34)
+                arrow(Icon.expandLess).offset(y: -d * 0.34)
+                arrow(Icon.expandMore).offset(y: d * 0.34)
                 arrow(Icon.chevronLeft).offset(x: -d * 0.34)
                 arrow(Icon.chevronRight).offset(x: d * 0.34)
 

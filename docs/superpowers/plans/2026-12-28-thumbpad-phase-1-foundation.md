@@ -689,7 +689,7 @@ SYMBOLS = {
     },
     "GuideView.swift": {"1": "looksOne", "2": "looksTwo", "3": "looksThree"},
     "DPadView.swift": {
-        "chevron.up": "expandMore", "chevron.down": "expandLess",
+        "chevron.up": "expandLess", "chevron.down": "expandMore",
         "chevron.left": "chevronLeft", "chevron.right": "chevronRight",
     },
     "TrackpadPanel.swift": {"arrow.up": "arrowUpward", "arrow.down": "arrowDownward"},
