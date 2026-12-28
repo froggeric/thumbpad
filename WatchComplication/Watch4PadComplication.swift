@@ -37,14 +37,14 @@ private struct Watch4PadComplicationView: View {
                 remoteIcon
                     .font(.title3.weight(.semibold))
                     .widgetLabel {
-                        Text("Watch4Pad")
+                        Text("ThumbPad")
                     }
             case .accessoryRectangular:
                 HStack(spacing: 7) {
                     remoteIcon
                         .font(.title3.weight(.semibold))
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("Watch4Pad")
+                        Text("ThumbPad")
                             .font(.headline)
                         Text("Remote")
                             .font(.caption2)
@@ -53,7 +53,7 @@ private struct Watch4PadComplicationView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             case .accessoryInline:
-                Label("Watch4Pad", systemImage: "chevron.up.chevron.down")
+                Label("ThumbPad", systemImage: "chevron.up.chevron.down")
             default:
                 remoteIcon
             }
@@ -66,7 +66,7 @@ private struct Watch4PadComplicationView: View {
     private var remoteIcon: some View {
         Image(systemName: "chevron.up.chevron.down")
             .widgetAccentable()
-            .accessibilityLabel("Watch4Pad remote")
+            .accessibilityLabel("ThumbPad remote")
     }
 }
 
@@ -78,8 +78,8 @@ struct Watch4PadComplication: Widget {
         StaticConfiguration(kind: kind, provider: Watch4PadProvider()) { entry in
             Watch4PadComplicationView(entry: entry)
         }
-        .configurationDisplayName("Watch4Pad")
-        .description("Open the Watch4Pad remote.")
+        .configurationDisplayName("ThumbPad")
+        .description("Open the ThumbPad remote.")
         .supportedFamilies([
             .accessoryCircular,
             .accessoryCorner,

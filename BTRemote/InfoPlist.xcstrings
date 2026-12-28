@@ -7,13 +7,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bluetooth Remote"
+            "value": "ThumbPad"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Watch4Pad"
+            "value": "ThumbPad"
           }
         }
       }
@@ -25,13 +25,13 @@
         "en": {
           "stringUnit": {
             "state": "new",
-            "value": "Bluetooth Remote"
+            "value": "ThumbPad"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Watch4Pad"
+            "value": "ThumbPad"
           }
         }
       }
@@ -42,13 +42,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bluetooth Remote uses Bluetooth to act as a wireless keyboard, mouse, and media remote for your computer, TV, or other devices."
+            "value": "ThumbPad uses Bluetooth to act as a wireless keyboard, mouse, and media remote for your computer, TV, or other devices."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "蓝牙遥控器使用蓝牙，将本设备作为无线键盘、鼠标和媒体遥控器来控制电脑、电视或其他设备。"
+            "value": "ThumbPad使用蓝牙，将本设备作为无线键盘、鼠标和媒体遥控器来控制电脑、电视或其他设备。"
           }
         }
       }

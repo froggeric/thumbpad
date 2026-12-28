@@ -19,8 +19,8 @@ final class Combo: ObservableObject, HIDProfile {
     let identity = HIDIdentity(
         name: L10n.Bluetooth.advertisedName,
         isNameEditable: true,
-        manufacturer: "BTRemote",
-        model: "BTRemote-1.0",
+        manufacturer: "ThumbPad",
+        model: "ThumbPad-1.0",
         // test VID
         pnp: PnPID(source: 1, vendor: 0xFFFF, product: 0x0001, version: 0x0100),
         hidInformation: Data([0x11, 0x01, 0x00, 0x03]),

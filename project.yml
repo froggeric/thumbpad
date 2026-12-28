@@ -1,6 +1,6 @@
 name: BTRemote
 options:
-  bundleIdPrefix: io.github.jqssun
+  bundleIdPrefix: com.guigand
   deploymentTarget:
     iOS: "17.0"
     macOS: "13.0"
@@ -18,7 +18,7 @@ settings:
     MACOSX_DEPLOYMENT_TARGET: "13.0"
     ENABLE_PREVIEWS: YES
     CODE_SIGN_STYLE: Automatic
-    DEVELOPMENT_TEAM: ""
+    DEVELOPMENT_TEAM: "46BZ85ALNS"
     MARKETING_VERSION: "0.0.4"
     CURRENT_PROJECT_VERSION: "4"
 
@@ -44,7 +44,7 @@ targets:
         platformFilter: iOS
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.jqssun.btremote
+        PRODUCT_BUNDLE_IDENTIFIER: com.guigand.thumbpad
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: BTRemote/Info.plist
@@ -60,7 +60,7 @@ targets:
       - target: BTRemote
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.jqssun.btremote.tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.guigand.thumbpad.tests
         GENERATE_INFOPLIST_FILE: YES
         BUNDLE_LOADER: $(TEST_HOST)
         "TEST_HOST[sdk=macosx*]": $(BUILT_PRODUCTS_DIR)/BTRemote.app/Contents/MacOS/BTRemote
@@ -74,15 +74,15 @@ targets:
     info:
       path: WatchApp/Info.plist
       properties:
-        CFBundleDisplayName: Watch4Pad
-        CFBundleName: Watch4Pad
+        CFBundleDisplayName: ThumbPad
+        CFBundleName: ThumbPad
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         WKApplication: true
-        WKCompanionAppBundleIdentifier: io.github.jqssun.btremote
+        WKCompanionAppBundleIdentifier: com.guigand.thumbpad
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.jqssun.btremote.watchkitapp
+        PRODUCT_BUNDLE_IDENTIFIER: com.guigand.thumbpad.watchkitapp
         PRODUCT_NAME: Watch4Pad
         WATCHOS_DEPLOYMENT_TARGET: "10.0"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

@@ -32,8 +32,8 @@ enum AppSettings {
 
     static let maxAdvertisedNameLength = 26
 
-    static let repoURL = URL(string: "https://github.com/nathandaven/darwin-bt-remote")!
-    static let instructionsURL = URL(string: "https://github.com/nathandaven/darwin-bt-remote/blob/main/README.md")!
+    static let repoURL = URL(string: "https://github.com/froggeric/thumbpad")!
+    static let instructionsURL = URL(string: "https://github.com/froggeric/thumbpad/blob/main/README.md")!
 
     static let defaultPointerSensitivity = 5.0
     static let pointerSensitivityRange = 0.5 ... 10.0

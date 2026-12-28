@@ -143,13 +143,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bluetooth Remote"
+            "value": "ThumbPad"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Watch4Pad"
+            "value": "ThumbPad"
           }
         }
       }
@@ -177,13 +177,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "BTRemote"
+            "value": "ThumbPad"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "BTRemote"
+            "value": "ThumbPad"
           }
         }
       }
@@ -194,13 +194,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "BTRemote"
+            "value": "ThumbPad"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "BTRemote"
+            "value": "ThumbPad"
           }
         }
       }
@@ -432,13 +432,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "BT Remote will appear as a keyboard or mouse on the device you pair."
+            "value": "ThumbPad will appear as a keyboard or mouse on the device you pair."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "BT Remote 会在待配对设备上显示为键盘或鼠标。"
+            "value": "ThumbPad 会在待配对设备上显示为键盘或鼠标。"
           }
         }
       }
@@ -466,13 +466,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pair BT Remote"
+            "value": "Pair ThumbPad"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "配对 BT Remote"
+            "value": "配对 ThumbPad"
           }
         }
       }
@@ -908,13 +908,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not capture input. Allow BT Remote in Accessibility and Input Monitoring, then try again."
+            "value": "Could not capture input. Allow ThumbPad in Accessibility and Input Monitoring, then try again."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "无法捕获输入。请在“辅助功能”和“输入监控”中允许 BT Remote，然后重试。"
+            "value": "无法捕获输入。请在“辅助功能”和“输入监控”中允许 ThumbPad，然后重试。"
           }
         }
       }
